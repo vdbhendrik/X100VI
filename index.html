@@ -10,6 +10,8 @@
 <meta name="apple-mobile-web-app-title" content="X100VI">
 <meta name="theme-color" content="#0F0F0F">
 <title>X100VI Field Guide</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -36,6 +38,7 @@ header h1{margin:0;font-family:var(--cond);text-transform:uppercase;font-weight:
 /* type */
 h2.sec{font-family:var(--cond);text-transform:uppercase;font-weight:700;font-size:20px;letter-spacing:.05em;margin:24px 0 6px}
 .lab{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-family:var(--cond);text-transform:uppercase;font-weight:700;font-size:17px;letter-spacing:.07em;margin:22px 0 9px}
+.opthint{margin:7px 0 0;font-size:12px;color:var(--mute);min-height:16px}
 .lab small{white-space:nowrap;font-size:12px;color:var(--mute);font-weight:600;letter-spacing:.05em}
 .kick{font-family:var(--cond);text-transform:uppercase;font-weight:700;font-size:12px;letter-spacing:.12em;color:var(--mute)}
 .big{font-family:var(--serif);font-size:30px;line-height:1.05;margin:2px 0 10px;font-weight:400}
@@ -119,11 +122,37 @@ textarea{min-height:90px;resize:vertical}
 .check input{width:24px;height:24px;margin-top:1px;accent-color:var(--ink);flex:0 0 auto}
 .footer{color:var(--mute);font-size:13px;margin:34px 0 8px}
 
+
+/* course */
+.bar{height:8px;background:var(--line);border-radius:6px;overflow:hidden;margin:8px 0 10px}
+.bar i{display:block;height:100%;background:var(--ink);border-radius:6px}
+.lp{font-size:15px;line-height:1.6;margin:0 0 12px;color:#262622}
+.q{margin:14px 0}
+.qt{font-family:var(--serif);font-size:20px;line-height:1.2;margin-bottom:8px}
+.opt{display:block;width:100%;text-align:left;appearance:none;font:inherit;font-size:14px;color:var(--ink);background:var(--card);border:1.5px solid var(--ink);border-radius:10px;padding:10px 12px;margin:6px 0;cursor:pointer}
+.opt.ok{background:var(--greenbg);border-color:var(--green)}
+.opt.bad{background:var(--redbg);border-color:var(--red)}
+.opt.dim{opacity:.5;border-color:var(--line)}
+.opt:disabled{cursor:default}
+.cr{display:flex;align-items:center;gap:12px;width:100%;text-align:left;appearance:none;background:transparent;border:0;border-top:1.5px solid var(--line);padding:11px 0;font:inherit;color:var(--ink);cursor:pointer}
+.cr .n{font-family:var(--cond);font-weight:700;font-size:20px;width:28px;flex:0 0 auto}
+.cr .t{flex:1;font-family:var(--serif);font-size:18px;line-height:1.1}
+.cr .t em{display:block;font-family:var(--sans);font-style:normal;font-size:12px;line-height:1.35;color:var(--mute);margin-top:3px}
+.ol{margin:4px 0 0;padding-left:18px}
+.ol li{margin:4px 0}
+.onote{font-size:12px;color:var(--mute);margin-top:6px}
+details.inner{border-top:1.5px solid var(--line);margin-top:10px}
+details.inner:last-of-type{border-bottom:0}
+details.inner summary .t{font-family:var(--cond);text-transform:uppercase;font-weight:700;font-size:14px;letter-spacing:.1em;color:var(--mute)}
+.cr .s{font-family:var(--cond);text-transform:uppercase;font-weight:700;font-size:13px;letter-spacing:.08em;color:var(--mute)}
+.cr:disabled{opacity:.4;cursor:default}
+
 /* bottom nav */
 nav{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1.5px solid var(--ink);display:flex;padding:5px 8px calc(5px + env(safe-area-inset-bottom));gap:2px;z-index:30}
 nav button{flex:1;appearance:none;border:0;background:transparent;color:#4a4a44;display:flex;flex-direction:column;align-items:center;gap:2px;padding:5px 2px 4px;border-radius:10px;cursor:pointer;min-height:46px;font-family:var(--cond);text-transform:uppercase;font-weight:700;letter-spacing:.05em;font-size:11px}
 nav button svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 nav button[aria-selected="true"]{background:var(--ink);color:var(--bg)}
+.dia{margin:12px 0;border:1.5px solid var(--ink);border-radius:10px;background:#fff;padding:10px}.dia svg{display:block;width:100%;height:auto}.dia text{font:500 11px Inter,system-ui,sans-serif;fill:#0F0F0F}.dia .cap{font-size:13px;line-height:1.4;color:#4a4a45;margin-top:8px}.shot{margin:14px 0;border:1.5px solid var(--ink);border-radius:10px;background:#fff;padding:12px}.shot .lp{margin:6px 0 10px}
 </style>
 </head>
 <body>
@@ -134,6 +163,7 @@ nav button[aria-selected="true"]{background:var(--ink);color:var(--bg)}
 </div>
 <nav id="nav" role="tablist"></nav>
 <script>
+/* ===== SECTION data.js ===== */
 /* ---------- Settings data: every item, in camera menu order ---------- */
 const GROUPS = [
   ["ctrl","Camera controls"],["iq","Image Quality Setting"],["af","AF/MF Setting"],["sh","Shooting Setting"],
@@ -149,20 +179,21 @@ const RAW = [
 ["iso","ctrl","ISO control on top of the camera","ISO","A","How sensitive the sensor is to light. Low ISO such as 125 is the cleanest. High ISO such as 6400 brightens dark scenes but adds noise, which looks like speckles. A means the camera picks within the limits you set in ISO Auto Setting.","ISO 125 on a sunny day. ISO 3200 in a dim restaurant."],
 ["ec","ctrl","Dial on top","Exposure compensation dial","0","A correction to the camera's brightness choice. Turn toward plus to make photos brighter and toward minus to make them darker.","Snow often comes out grey. Turn to +1 and it looks white. A night street that looks too bright goes to −2/3."],
 ["fm","ctrl","Switch on the left side of the camera","Focus mode switch","S","S means single. The camera focuses once when you half-press. C means continuous. It keeps refocusing so a moving subject stays sharp. M means manual focus.","S for a building or a posed portrait. C for a child running."],
+["drive","ctrl","DRIVE/DELETE button on the back (confirmed on older X100 models, taken from a third party guide for the X100VI)","Drive mode","CH for action, otherwise a single frame","Chooses what one press of the shutter does. A single frame takes one photo. CH is the high speed burst and keeps shooting while you hold the button down. With the mechanical shutter CH reaches about 11 frames per second. With the electronic shutter it reaches about 20 but the view is cropped by 1.29 times and fast subjects can look slanted.","A car passing at speed: hold the shutter in CH and pick the sharpest of the frames afterwards."],
 ["qbtn","ctrl","Q button","Q (quick menu) button","Press to open","Opens the quick menu, a short list of the settings you change most. Hold it for about two seconds to choose which items appear.","Change the Film Simulation from the quick menu in two taps instead of digging through the main menu."],
 ["dispback","ctrl","DISP/BACK button","DISP/BACK button","Hold in shooting mode to open Fn settings","Changes what the screen shows. Holding it in shooting mode opens Function (Fn) Setting, where you give jobs to the function buttons.","Hold DISP/BACK, pick a button and give it a job such as ND Filter."],
 
-["imgsize","iq","1","Image Size","L 3:2","How large the photo is and its shape. Options are 3:2, 4:3, 16:9, 5:4 and 1:1, each in three sizes. The largest is 7728 × 5152 pixels.","L 3:2 for photos you may print big or crop later. 1:1 if you only post square photos."],
+["imgsize","iq","1","Image Size","Large, 3:2","How large the photo is and its shape. Options are 3:2, 4:3, 16:9, 5:4 and 1:1, each in three sizes. The largest is 7728 × 5152 pixels at 3:2.","L 3:2 for photos you may print big or crop later. 1:1 if you only post square photos."],
 ["imgqual","iq","1","Image Quality","Fine","How much the JPEG is compressed, and whether you also save a RAW file. Options are Fine, Normal, Fine+RAW, Normal+RAW and RAW. A RAW file is an unprocessed copy you can edit heavily later.","A sunset with a blown-out sky is easier to rescue from a RAW file. Fine alone is enough when you trust your recipe."],
 ["rawrec","iq","1","RAW Recording","Lossless Compressed","How the RAW file is stored. Uncompressed is the largest. Lossless Compressed keeps full quality in a smaller file. Compressed is smallest but loses a little data.","Only matters if you shoot RAW. Lossless Compressed saves card space with no quality loss."],
 ["jpegheif","iq","1","Select JPEG/HEIF","JPEG","The file type for pictures. JPEG opens everywhere. HEIF is smaller but turns off Clarity and forces the sRGB colour space, and its files must be renamed from .HIF to .HEIC for computers.","Keep JPEG so photos open on any phone, laptop or website."],
 ["filmsim","iq","1","Film Simulation","Classic Chrome for the vintage look","The colour and contrast style of a classic Fujifilm film. Options include Provia/Standard, Velvia/Vivid, Astia/Soft, Classic Chrome, Reala Ace, Pro Neg. Hi, Pro Neg. Std, Classic Neg., Nostalgic Neg., Eterna/Cinema, Eterna Bleach Bypass, Acros, Monochrome and Sepia.","Velvia for punchy landscape colours. Astia for soft portrait skin. Acros for black and white."],
-["mono","iq","1","Monochromatic Color","0","Adds a warm or cool tint to the black-and-white styles such as Acros.","A warm tint gives an old-photo feel. A cool tint gives a modern steel look."],
+["mono","iq","1","Monochromatic Color","0","Adds a tint to the black and white styles Acros and Monochrome. You move the tint along a warm to cool axis and a green to magenta axis.","A warm tint gives an old-photo feel. A cool tint gives a modern steel look."],
 ["grain","iq","1","Grain Effect","Strong, Large (vintage) or Off (clean)","Adds artificial film grain. Roughness is Strong, Weak or Off. Size is Large or Small.","Strong and Large looks like fast film in a 1970s snapshot. Off gives clean, sharp images."],
 ["cce","iq","1","Color Chrome Effect","Strong","Extends the tonal range of strongly saturated reds, yellows and greens. Options are Strong, Weak and Off.","A red jacket keeps its texture and depth and does not turn into a flat red blob."],
 ["fxblue","iq","2","Color Chrome FX Blue","Weak","The same idea as Color Chrome Effect, but for blues. Options are Strong, Weak and Off.","A blue sky keeps its gradations and does not turn flat and bright."],
 ["smooth","iq","2","Smooth Skin Effect","Off","Softens skin texture in portraits. Options are Strong, Weak and Off.","Weak for a quick portrait of a friend when you do not want to retouch."],
-["wb","iq","2","White Balance","Auto","Tells the camera what white looks like under the light you are in, so colours do not look blue or orange. Options include White Priority, Auto, Ambience Priority, Daylight, Shade, Fluorescent, Incandescent, Underwater, Color Temperature and Custom. Open an option and use the focus stick to shift it toward red or blue.","Indoors under a yellow bulb, Auto White Priority makes a white wall look white while Ambience Priority keeps the warm glow. The vintage recipe shifts to R +3, B −2 for a warm look."],
+["wb","iq","2","White Balance","Auto","Tells the camera what white looks like under the light you are in, so colours do not look blue or orange. Options are White Priority, Auto, Ambience Priority, Custom 1 to 3, Color Temperature (2500 to 10000 K), Daylight, Shade, Fluorescent 1 to 3, Incandescent and Underwater. Open an option and use the focus stick to shift it toward red or blue.","Indoors under a yellow bulb, White Priority makes a white wall look white while Ambience Priority keeps the warm glow. The vintage recipe shifts to R +3, B −2 for a warm look. Flash adjusts white balance only in Auto, White Priority, Ambience Priority and Underwater."],
 ["dr","iq","2","Dynamic Range","Auto","Protects bright areas from turning pure white. Options are Auto, 100%, 200% and 400%. Auto chooses 100% or 200%. 200% needs ISO 250 to 12800 and 400% needs ISO 500 to 12800.","On a sunny street, 200% keeps the detail in a bright white shirt."],
 ["drp","iq","2","D Range Priority","Off","An automatic version of Dynamic Range. Any setting other than Off adjusts Tone Curve and Dynamic Range for you and overrides your own values. Options are Auto, Strong, Weak and Off.","Leave it Off so your recipe values are not overridden."],
 ["tone","iq","2","Tone Curve","Highlight +1, Shadow +1 (vintage)","Adjusts contrast. Highlight changes the bright areas and Shadow changes the dark areas. Each ranges from −2 to +4. Higher values mean more contrast.","Shadow +1 makes dark areas deeper and the image punchier."],
@@ -200,16 +231,16 @@ const RAW = [
 ["relfocus","af","3","Release/Focus Priority","AF-S Focus, AF-C Release","Release takes the shot as soon as you press. Focus waits for focus before the shutter fires. Set separately for AF-S and AF-C.","With Focus you never get a blurry shot of a still subject, but the camera may refuse to fire. With Release the shot is taken the moment you press."],
 ["afrange","af","3","AF Range Limiter","Off","Restricts the distance range the camera searches for focus. Options are Off, Custom, Preset 1 and Preset 2.","Limiting focus to 2 to 5 metres stops the camera from hunting through a window or the background."],
 ["touchmode","af","3","Touch Screen Mode","Area","Touch Shooting taps to focus and take the photo. AF taps to focus. AF Off does nothing on tap. Area taps to move the focus point. Off disables touch.","Area lets you tap to move the focus point without ever taking a photo by accident."],
-["correctedaf","af","3","Corrected AF Frame","On","On shows the real focus position for subjects about 50 cm away and a green frame where focus actually landed when you half-press.","Matters at close range because the lens and viewfinder see slightly different things."],
+["correctedaf","af","3","Corrected AF Frame","On","On, in the optical viewfinder, shows the real focus position for subjects about 50 cm away and a green frame where focus actually landed when you half-press. It is not shown under 50 cm.","Matters at close range because the lens and viewfinder see slightly different things."],
 
 ["sports","sh","1","Sports Finder Mode","Off","On crops the view to 1.29 times longer focal length and shows a frame. Image size is fixed at P and it is not available with the electronic shutter.","At a football game, On gives a framing guide for a tighter shot."],
 ["preshot","sh","1","Pre-Shot","Off","On starts the electronic shutter when you half-press and saves shots from just before you fully press, which reduces shutter lag. It needs the electronic shutter in CH drive mode and disables flash.","A bird taking off is captured from just before your finger finished pressing."],
 ["selftimer","sh","1","Self-Timer","Off","Options are 2 sec, 10 sec and Off. The timer starts on a full press and can be stopped with DISP/BACK.","10 sec for a group photo with the camera on a wall. 2 sec on a tripod so the press does not shake the camera."],
 ["savetimer","sh","1","Save Self-Timer Setting","Off","The timer resets when the camera turns off unless this is On.","Off means you will not take surprise delayed photos next time you switch on."],
-["timerlamp","sh","1","Self-Timer Lamp","Leave default","Controls the front lamp that blinks during the self-timer countdown.","You see the lamp blink so you know the shot is coming."],
-["interval","sh","1","Interval Timer Shooting","Off","Takes photos automatically at fixed intervals, for time-lapse.","A sunset time-lapse on a tripod."],
-["intervalsmooth","sh","1","Interval Timer Shooting Exposure Smoothing","Leave default","Smooths exposure changes between frames in a time-lapse.","Stops the video flickering as clouds pass."],
-["intervalprio","sh","1","Interval Priority Mode","Leave default","Keeps the interval regular in a time-lapse.","Useful when exact timing matters more than exposure."],
+["timerlamp","sh","1","Self-Timer Lamp","On","On lights the front lamp during self-timer shots. Off keeps it dark, for example for night scenes.","You see the lamp blink so you know the shot is coming."],
+["interval","sh","1","Interval Timer Shooting","Off","Takes photos automatically at fixed intervals, for time-lapse. With In-Camera Timer you set the interval, the number of shots and the start time. With External Timer you use a remote release that has its own timer.","A sunset time-lapse on a tripod."],
+["intervalsmooth","sh","1","Interval Timer Shooting Exposure Smoothing","On for time-lapse","Smooths exposure changes between frames in a time-lapse.","Stops the video flickering as clouds pass."],
+["intervalprio","sh","1","Interval Priority Mode","Off","Keeps the interval regular in a time-lapse.","Useful when exact timing matters more than exposure."],
 ["aebkt","sh","2","AE BKT Setting","Off","AE means auto exposure and BKT means bracketing. Bracketing takes several shots at different brightness in a row.","A very contrasty scene where you want one dark, one normal and one bright shot to pick from."],
 ["filmbkt","sh","2","Film Simulation BKT","Off","Takes one shot and saves several copies, each with a different film simulation.","You cannot decide between Classic Chrome and Velvia, so you get both."],
 ["focusbkt","sh","2","Focus BKT Setting","Off","Takes several shots with the focus moved step by step, for focus stacking.","A close-up of a flower where the front and back petals are both sharp after merging."],
@@ -356,7 +387,7 @@ function pathOf(e) {
 
 /* ---------- Recipes ---------- */
 const FILMS = ["Provia/Standard","Velvia/Vivid","Astia/Soft","Classic Chrome","Reala Ace","Pro Neg. Hi","Pro Neg. Std","Classic Neg.","Nostalgic Neg.","Eterna/Cinema","Eterna Bleach Bypass","Acros","Acros + Ye filter","Acros + R filter","Acros + G filter","Monochrome","Monochrome + Ye filter","Monochrome + R filter","Monochrome + G filter","Sepia"];
-const WBS = ["Auto","Auto White Priority","Auto Ambience Priority","Daylight","Shade","Fluorescent 1","Fluorescent 2","Fluorescent 3","Incandescent","Underwater","Color Temperature","Custom 1","Custom 2","Custom 3"];
+const WBS = ["Auto","White Priority","Ambience Priority","Daylight","Shade","Fluorescent 1","Fluorescent 2","Fluorescent 3","Incandescent","Underwater","Color Temperature","Custom 1","Custom 2","Custom 3"];
 const LEVELS = ["Off","Weak","Strong"];
 const DRS = ["Auto","100%","200%","400%"];
 const DRPS = ["Off","Auto","Weak","Strong"];
@@ -377,6 +408,641 @@ const BUILTIN = [
    notes:"Classic black and white. The yellow filter darkens blue sky so clouds stand out. Use the red filter for an even stronger effect."}
 ];
 
+/* ===== SECTION lessons.js ===== */
+/* 30 day course. Each lesson: module, title, body paragraphs, cam note, 3 quiz questions [question, options, correct index, explanation] */
+const MODULES = [
+  ["Exposure", 1, 11], ["Focus", 12, 14], ["Composition", 15, 17],
+  ["Light and colour", 18, 20], ["Your camera's look", 21, 25], ["In the field", 26, 30]
+];
+const LESSONS = [
+{t:"What a photo really is", m:"Exposure",
+ b:["A camera is a box that catches light. The sensor collects light for a moment and turns it into a picture. Everything you adjust comes back to one question: how much light reaches the sensor, and how do you want the result to look?",
+    "Three controls decide how bright the photo comes out. Aperture is how wide the lens opens. Shutter speed is how long the sensor collects light. ISO is how strongly the camera boosts the signal. Too little light gives a dark photo, called underexposed. Too much gives a washed-out photo, called overexposed. Getting it right is called good exposure.",
+    "Example: you are in a dim room and the photo is too dark. You can open the lens wider, keep the shutter open longer, or raise ISO. Each choice has a side effect. The next lessons cover them one at a time."],
+ c:"Find the aperture ring around the lens and the shutter speed dial on top of the camera. ISO has its own control, and the Plan tab tells you what to set it to. Today just locate all three.",
+ q:[["Which three settings together decide how bright a photo comes out?",["Focus, zoom and flash","Aperture, shutter speed and ISO","Colour, contrast and sharpness"],1,"Aperture, shutter speed and ISO make up the exposure. Focus and colour settings do not change the brightness."],
+    ["A photo that is too bright and has lost detail in the sky is called:",["Underexposed","Out of focus","Overexposed"],2,"Overexposed means too much light reached the sensor, so bright areas turn pure white."],
+    ["You are in a dim room and the photo is too dark. Which is one valid fix?",["Open the aperture wider","Close the aperture more","Use a faster shutter speed"],0,"A wider opening lets in more light. Closing the aperture or using a faster shutter lets in less."]]},
+
+{t:"Aperture and f-numbers", m:"Exposure",
+ b:["The aperture is an adjustable hole inside the lens. Its size is written as an f-number. The rule that surprises everyone: a small f-number means a big opening. So f/2 is wide open and f/16 is nearly closed.",
+    "The common full steps are f/2, f/2.8, f/4, f/5.6, f/8, f/11 and f/16. Each step to a smaller opening halves the light. Each step to a larger opening doubles it.",
+    "Example: at f/2 in a dim cafe you get twice as much light as at f/2.8 and four times as much as at f/4. That is why a wide aperture is the first tool for dark places."],
+ c:"The X100VI lens opens to f/2. Turn the aperture ring and feel the clicks. Each click is a small step, so you can fine tune. Setting the ring to A hands the choice to the camera.",
+ q:[["Which opening lets in the most light?",["f/11","f/2","f/5.6"],1,"The smallest f-number is the widest opening, so f/2 lets in the most light."],
+    ["Going from f/4 to f/2.8 does what to the light?",["Halves it","Does nothing","Doubles it"],2,"Moving one full step to a wider opening doubles the light."],
+    ["A small f-number such as f/2 means:",["A wide opening","A narrow opening","A fast shutter"],0,"A small f-number is a wide opening. It has nothing to do with shutter speed."]]},
+
+{t:"Aperture and background blur", m:"Exposure",
+ b:["Aperture also controls how much of the picture is sharp from front to back. This zone is called depth of field. A wide aperture such as f/2 gives a shallow depth of field, so your subject is sharp and the background melts into blur. A narrow aperture such as f/8 keeps much more of the scene sharp.",
+    "Three things increase background blur. A wider aperture, standing closer to your subject, and having the background far behind the subject. Use all three together for a portrait that really pops.",
+    "Example: a friend stands 1.5 metres away and the trees are 10 metres behind them. At f/2 the trees become soft shapes. At f/8 you can still read the branches."],
+ c:"Put something near you, with something far behind it. Take one photo at f/2 and one at f/8. Compare the background on the screen.",
+ q:[["Which of these makes the background blurrier?",["Closing the aperture to f/11","Moving your subject next to the wall behind","Standing closer to your subject"],2,"Getting closer shrinks the depth of field. A wider aperture and a distant background help too."],
+    ["Shallow depth of field means:",["Only a thin zone is sharp","Everything is sharp","The photo is dark"],0,"Shallow means a thin zone of sharpness, with the rest blurred."],
+    ["For a landscape where everything should look sharp, a sensible start is:",["Wide open at f/2","f/8","The slowest shutter speed"],1,"Around f/8 keeps near and far sharp. f/2 would blur much of the scene."]]},
+
+{t:"Shutter speed", m:"Exposure",
+ b:["Shutter speed is how long the sensor collects light, written as a fraction of a second. 1/1000 is very short. 1 second is very long. A short time freezes movement. A long time lets movement smear into blur.",
+    "Each full step doubles or halves the time. 1/250 to 1/125 doubles the light because the shutter stays open twice as long.",
+    "Useful starting points: 1/250 for people walking, 1/500 for a running child, 1/1000 for sport such as skiing, and 1/4 or slower on a tripod for silky water.",
+    "Example: a cyclist rides past. At 1/1000 you see sharp wheels. At 1/30 the bike is a streak and the background stays sharp if you follow the bike."],
+ c:"The shutter speed dial is on top of the camera. Turn it to 1/1000 with the aperture ring on A and photograph something moving. Then try 1/15 and compare.",
+ q:[["Best speed to freeze a running child:",["1 second","1/500","1/15"],1,"1/500 is fast enough to freeze a child. The slower options would blur them."],
+    ["Slow shutter speeds blur:",["Only the background","Nothing, they only brighten","Anything that moves, including your own hands"],2,"A slow shutter records all movement, including camera shake."],
+    ["Going from 1/250 to 1/125 does what to the light?",["Doubles it","Halves it","No change"],0,"The shutter stays open twice as long, so twice the light reaches the sensor."]]},
+
+{t:"Keeping handheld photos sharp", m:"Exposure",
+ b:["A classic rule says the shutter time should be at least 1 divided by your focal length. The X100VI lens behaves like a 35 mm lens on a full frame camera, so around 1/60 is a safe handheld speed. Stabilisation can let you go slower, but it cannot freeze a moving subject.",
+    "Technique matters as much. Keep your elbows against your body, breathe out slowly, and press the shutter button smoothly instead of jabbing it. Use the viewfinder when you can, because pressing the camera to your face adds a third support point.",
+    "Example: at dusk the camera picks 1/30. Handheld, one of three photos will be sharp. With elbows tucked in and a slow breath out, most of them will be."],
+ c:"IS Mode is in Shooting Setting page 2. Use Continuous when handheld and Off when the camera is on a tripod.",
+ q:[["A safe handheld speed with a 35 mm equivalent lens is about:",["1/2000","1 second","1/60"],2,"The 1 over focal length rule gives about 1/35, so 1/60 leaves a margin."],
+    ["On a tripod, IS Mode should usually be:",["Off","Continuous","Set to the highest value"],0,"Stabilisation is not needed on a tripod and can add tiny blur."],
+    ["Which habit gives sharper handheld photos?",["Holding the camera at arm's length","Elbows in, slow breath out, smooth press","Pressing the button hard and fast"],1,"Support and a smooth press reduce shake."]]},
+
+{t:"ISO and noise", m:"Exposure",
+ b:["ISO is the camera's amplifier. When there is not enough light, a higher ISO brightens the picture. The cost is noise, which looks like speckles and loss of fine detail. A low ISO such as 125 is the cleanest.",
+    "A good habit is to use the lowest ISO that still allows the aperture and shutter speed you need. A little noise is usually better than a blurry photo, because blur cannot be fixed later and noise often can.",
+    "Example: on a sunny day ISO 125 is perfect. In a dim restaurant at f/2 and 1/60 you may need ISO 3200. The photo will have some grain but will be sharp."],
+ c:"Leave ISO on A. The ISO Auto Setting in Shooting Setting page 3 has three presets, Auto 1, 2 and 3. Each has a base ISO, a maximum ISO and a minimum shutter speed. The Plan tab tells you which preset to use.",
+ q:[["A higher ISO gives:",["A brighter photo with more noise","A sharper photo","A wider aperture"],0,"ISO brightens the image by amplifying the signal, which also amplifies noise."],
+    ["The best ISO on a bright sunny day:",["12800","125","6400"],1,"With plenty of light there is no need to raise ISO, and 125 gives the cleanest image."],
+    ["In dim light, which is usually the lesser evil?",["A blurry photo","Both are equally bad","A slightly noisy photo"],2,"Noise can be reduced or accepted as grain. Blur cannot be repaired."]]},
+
+{t:"The exposure triangle together", m:"Exposure",
+ b:["Aperture, shutter speed and ISO are linked. If you change one and want the same brightness, you must change another in the opposite direction. This is the trade-off at the heart of photography.",
+    "Each setting also has a side effect. Aperture changes depth of field. Shutter speed changes motion blur. ISO changes noise. So you first decide which side effect matters most for this photo, then let the others fall into place.",
+    "Example: you want to freeze a child in shade. You need a fast shutter, but the light is limited. You open the aperture to f/2 and raise ISO until the picture is bright enough. You paid with depth of field and noise to get the sharp action."],
+ c:"The Plan tab does this reasoning for you. Choose your light, scene and movement, then read why each value is chosen in the Why here lines.",
+ q:[["You want a faster shutter for a moving child but the photo gets too dark. Which keeps the brightness?",["Open the aperture or raise ISO","Close the aperture and lower ISO","Use a slower shutter"],0,"Both open the aperture and raise ISO bring back the light you lost from the faster shutter."],
+    ["The side effect of aperture is mainly on:",["Noise","Depth of field","Motion blur"],1,"Aperture controls how much of the scene is sharp."],
+    ["The side effect of a high ISO is:",["Motion blur","Shallow depth of field","Noise"],2,"Amplifying the signal also amplifies noise."]]},
+
+{t:"Exposure modes on your camera", m:"Exposure",
+ b:["Your X100VI has no mode dial. The aperture ring and the shutter speed dial together act as one. This gives four ways of shooting.",
+    "Both on A: Program. The camera picks aperture and shutter speed. Aperture ring on a number and shutter dial on A: aperture priority. You choose depth of field and the camera picks the time. Shutter dial on a speed and ring on A: shutter priority. You choose motion and the camera picks the aperture. Both set to a value: manual. You choose everything.",
+    "Example: for a portrait with a blurry background use aperture priority at f/2. For a cyclist use shutter priority at 1/1000. Aperture priority is the best everyday choice because it is fast and you control the look."],
+ c:"Try each combination in turn and watch the screen. The exposure values show what the camera picked.",
+ q:[["Shutter dial on A and aperture ring on f/2 is:",["Aperture priority","Shutter priority","Manual"],0,"You set the aperture and the camera picks the shutter speed."],
+    ["Both the ring and the dial on A means:",["Manual","The camera picks both (Program)","The camera is off"],1,"Program mode lets the camera pick both values."],
+    ["Which mode suits a quick portrait with background blur?",["Shutter priority at 1/2000","Manual at ISO 12800","Aperture priority at f/2"],2,"Aperture priority lets you set the blur and leaves the shutter to the camera."]]},
+
+{t:"Exposure compensation", m:"Exposure",
+ b:["The camera's meter aims for an average, medium grey. That works for most scenes but fails in extremes. White snow looks grey because the camera darkens it. A dark night street looks too bright because the camera lifts it.",
+    "Exposure compensation is a correction you apply on top. Plus makes the photo brighter and minus makes it darker. Each full number is one stop of light.",
+    "Examples: snow or a bright beach often need +1 to +1 2/3. A person in front of a bright window may need +2/3 to +1. A night street can need −2/3 to −1 to stay dark and moody."],
+ c:"The compensation dial is on top of the camera. It works when the camera picks part of the exposure, so in aperture priority, shutter priority and Program. Turn it back to 0 after the scene.",
+ q:[["The camera turns white snow grey. The fix is:",["Minus compensation","Plus compensation","Lower ISO"],1,"Plus tells the camera to make the picture brighter, which brings back the white."],
+    ["Which scene may need minus compensation?",["A bright beach","A snowy field","A dark night street"],2,"A minus value stops the camera from brightening a scene that should stay dark."],
+    ["Exposure compensation is most useful when:",["The camera picks part of the exposure","You shoot in full manual","The camera is switched off"],0,"It adjusts what the camera's meter chose. In manual you set everything yourself."]]},
+
+{t:"Reading the histogram", m:"Exposure",
+ b:["The histogram is a small graph of how bright the pixels in your photo are. The left side is shadows, the middle is mid-tones and the right side is highlights. The taller the graph, the more pixels at that brightness.",
+    "If the graph is pushed hard against the right edge, bright parts are probably blown out and have lost detail. If it is pushed hard against the left edge, dark parts have lost detail. Neither is always wrong. A night scene should lean left and a snow scene should lean right.",
+    "Example: you photograph a sunny street and the graph climbs the right wall. Dial exposure compensation to −2/3, shoot again, and the graph moves away from the wall, which keeps the sky detail."],
+ c:"Turn on the histogram under Screen Setting page 3, Disp. Custom Setting. Then check it after a few shots.",
+ q:[["The right side of the histogram shows:",["Highlights","Shadows","Colours"],0,"Right means bright, left means dark."],
+    ["A graph pressed against the right edge usually means:",["The photo is perfect","Highlights may be blown out","The focus is wrong"],1,"Pixels at the far right are pure white, so detail may be lost there."],
+    ["A night scene's histogram will normally:",["Sit against the right edge","Be completely flat","Lean toward the left"],2,"Most of a night scene is dark, so the graph leans left."]]},
+
+{t:"Metering modes", m:"Exposure",
+ b:["Metering is how the camera measures the brightness of a scene. The X100VI calls the setting Photometry. Multi looks at the whole frame and works well most of the time. Center Weighted favours the middle. Spot measures a small area, about 2 percent of the frame. Average reads the whole frame equally.",
+    "Spot is the tool for tricky light. If a person stands in front of a bright window, Multi may expose for the window and leave the face dark. Spot on the face fixes it.",
+    "Remember a quirk of this camera: Photometry only works when both Face/Eye Detection and Subject Detection are Off. With face detection On the choice is greyed out."],
+ c:"Photometry is in Shooting Setting page 2. To edit it, set Face/Eye Detection Setting and Subject Detection Setting to Off in AF/MF Setting page 2.",
+ q:[["Which metering mode reads only a small area?",["Spot","Multi","Average"],0,"Spot measures a small area, about 2 percent of the frame."],
+    ["A face is dark against a bright window. A good metering choice is:",["Average","Spot on the face","Multi with plus ISO"],1,"Spot reads the face instead of the bright window."],
+    ["Photometry is greyed out. The most likely cause is:",["The battery is low","The card is full","Face or Subject Detection is On"],2,"Photometry only applies when both detections are Off."]]},
+
+{t:"Focus basics", m:"Focus",
+ b:["Focus is where the lens is sharp. Press the shutter button halfway and the camera focuses. A small frame or beep tells you it has locked. Then press fully to shoot.",
+    "The focus mode switch has three positions. S is single. The camera focuses once and locks, which suits things that stand still. C is continuous. The camera keeps refocusing while you hold the half-press, which suits anything that moves. M is manual focus with the ring.",
+    "Example: a parked car, S. A dog running toward you, C. A scene where the camera keeps hunting, such as through a fence or in the dark, M with Focus Peak Highlight."],
+ c:"Try S on a still object and watch it lock. Then switch to C and walk toward an object while half-pressing. The frame keeps updating.",
+ q:[["Best focus mode for a running dog:",["M with the ring only","S","C"],2,"C keeps refocusing as the subject moves."],
+    ["Focus lock happens when you:",["Press the shutter button halfway","Turn on the grid","Change the film simulation"],0,"A half-press starts focus, and in S it locks until you release."],
+    ["The best focus mode for a parked building:",["C","S","None, focus is automatic"],1,"S focuses once and holds. It is accurate and saves battery."]]},
+
+{t:"Where the camera focuses", m:"Focus",
+ b:["The focus area decides what the camera looks at. Single Point uses one small square that you place. Zone uses a block of squares. Wide/Tracking uses the whole frame and follows a subject. Single Point is the most precise and the one to learn first.",
+    "Face/Eye Detection finds people and puts focus on the nearest eye. That is excellent for portraits. The catch is that it can pick a face in the background when you wanted something else. If that happens, turn it Off.",
+    "Example: a portrait. Face/Eye Detection On, Eye Auto. A flower on a table. Single Point, with the square moved over the petal you want sharp."],
+ c:"The focus lever on the back moves the focus square. Press it in to return the square to the centre if you set the Push option that way.",
+ q:[["Single Point focus is best when:",["You need to pick the exact spot to be sharp","The subject moves unpredictably","You want the camera to choose"],0,"Single Point gives you exact control of the focus spot."],
+    ["Face/Eye Detection is most useful for:",["Landscapes","Portraits and people","Night skies"],1,"It finds faces and eyes automatically."],
+    ["A problem with Face/Eye Detection is:",["It only works in daylight","It never finds eyes","It can focus on a face you do not want"],2,"If the wrong face gets picked, switch it Off and place a Single Point."]]},
+
+{t:"Your lens and depth of field", m:"Focus",
+ b:["The X100VI has a fixed lens. It is a 23 mm lens on a sensor smaller than full frame, which gives the same view as a 35 mm lens on a full frame camera. That is a natural wide view, a bit wider than what your eye focuses on.",
+    "You cannot zoom, so you zoom with your feet. Walk closer for a tighter shot, step back for a wider one. This teaches you composition faster than a zoom lens does.",
+    "Depth of field depends on aperture, distance to the subject and distance to the background. Wide lenses give less blur than long lenses at the same aperture, so to blur the background on this camera you get close and use f/2.",
+    "Example: a face fills the frame at about one metre at f/2. The background is clearly blurred. A street scene at 5 metres at f/2 is mostly sharp."],
+ c:"The Digital Tele-Conv. setting crops the picture to a 50 mm or 70 mm equivalent view. It is in Shooting Setting page 3, and you can also assign it to the control ring. The picture loses megapixels, and RAW pictures cannot be magnified.",
+ q:[["The X100VI lens gives the view of a:",["35 mm lens on full frame","200 mm lens","12 mm lens"],0,"It is a 23 mm lens with a 35 mm equivalent view."],
+    ["To get a tighter shot without zooming you:",["Raise the ISO","Use the flash","Walk closer"],2,"With a fixed lens you move yourself."],
+    ["The digital teleconverter works by:",["Cropping the image, so fewer megapixels remain","Adding a physical lens","Increasing the sensor size"],0,"It crops into the picture, which lowers the resolution."]]},
+
+{t:"Composition: thirds and balance", m:"Composition",
+ b:["Composition is how you arrange things in the frame. The simplest tool is the rule of thirds. Imagine two vertical and two horizontal lines dividing the frame into nine boxes. Place your subject on a line or where lines cross instead of in the dead centre.",
+    "Put the horizon on the top or bottom line, not the middle. If the sky is interesting give it two thirds. If the ground is interesting, give that two thirds. A subject looking or moving into the frame needs space in front of it.",
+    "Example: a person on a pier. Put them on the left third, with the open water on the right in front of them. The photo feels balanced and tells a story. Centred, it feels like a passport photo."],
+ c:"Set Framing Guideline to Grid 9 in Screen Setting page 2. Then turn the grid on in Disp. Custom Setting in Screen Setting page 3.",
+ q:[["The rule of thirds divides the frame into:",["Two halves","Nine boxes","Four quadrants"],1,"Two vertical and two horizontal lines make nine boxes."],
+    ["A good place for the horizon is:",["The exact middle","Hidden entirely","On the top or bottom third line"],2,"Off-centre horizons feel more natural."],
+    ["A moving subject usually needs:",["Space in front of it","No space around it","A tilted horizon"],0,"Space ahead of the subject makes the photo feel balanced."]]},
+
+{t:"Composition: lines, frames and layers", m:"Composition",
+ b:["Lines pull the eye. Leading lines such as roads, railings, rivers and shadows point toward the subject. Put the subject where the lines end and the picture feels guided.",
+    "A frame within a frame uses a doorway, window or archway to surround the subject. It adds depth and focus. Layers add depth too. Include something in the foreground, a subject in the middle and something behind, so the picture is not flat.",
+    "Symmetry and repetition are other tools. A symmetrical scene works well with the subject in the centre, which is the exception to the thirds rule.",
+    "Example: a person walking at the end of an alley. The walls lead the eye and the doorway frames them. A flower in the foreground adds a layer."],
+ c:"On a walk, spot three leading lines and one frame in a frame. Take one photo of each. You will start seeing them everywhere.",
+ q:[["Leading lines are used to:",["Make the photo darker","Pull the eye to the subject","Increase sharpness"],1,"Lines draw the viewer's eye along them."],
+    ["A frame within a frame uses:",["A doorway or window to surround the subject","A filter on the lens","Two photos side by side"],0,"A natural frame adds depth and draws attention."],
+    ["Adding a foreground element mainly adds:",["Noise","Colour","Depth"],2,"Foreground, middle and background layers make a picture feel three dimensional."]]},
+
+{t:"Composition: simplify", m:"Composition",
+ b:["Most weak photos have too much in them. Ask what the photo is about, then remove everything else. Move closer, change your angle or wait until a distraction walks away.",
+    "Check the background before you press the button. A pole that seems to grow out of someone's head, a bright spot, or clutter at the edge of the frame all steal attention. Move one step to the side and the problem often disappears.",
+    "Change your height too. Crouch for a child or a pet, and shoot at their eye level. Look for negative space, which is empty area around the subject that lets it breathe.",
+    "Example: a street musician with a messy shop window behind. Step right and now the dark doorway is behind, and the musician stands out."],
+ c:"Check all four edges of the screen before pressing the shutter. Your eye goes to the subject, but the camera records the edges too.",
+ q:[["The first question to ask before a photo:",["What is the photo about?","Which film simulation is trendy?","How high can ISO go?"],0,"Knowing the subject tells you what to remove."],
+    ["A pole appears to grow from your subject's head. The easy fix is:",["Raise ISO","Take a step to the side","Switch to black and white"],1,"A small move changes how things line up."],
+    ["Negative space is:",["A very dark area","A photo with no subject","Empty area around the subject"],2,"Empty space gives the subject room and focus."]]},
+
+{t:"The quality of light", m:"Light and colour",
+ b:["Light is the real subject of photography. Two things matter: how hard or soft it is, and where it comes from.",
+    "Hard light comes from a small bright source such as the midday sun. It makes sharp shadows and high contrast. Soft light is spread out, such as an overcast sky or a window with a curtain. It gives gentle shadows and flatters faces.",
+    "Direction changes the mood. Front light is even and flat. Side light shows texture and shape. Back light creates glowing edges or silhouettes.",
+    "Example: a face in cloudy shade looks smooth. The same face in noon sun gets dark eye sockets and a harsh nose shadow. Turn them toward a bright wall and you get a soft, even look again."],
+ c:"The vintage recipe has strong colours and some contrast, so it looks great in soft light. In harsh midday light, check the histogram and use compensation to protect the highlights.",
+ q:[["An overcast sky gives:",["Hard light","Soft light","No light"],1,"Clouds spread the light into a big soft source."],
+    ["Light that shows texture best comes from:",["The side","Directly behind the camera","Only from flash"],0,"Side light creates small shadows that reveal texture."],
+    ["Light from a small, bright source creates:",["Soft shadows","No shadows","Hard shadows"],2,"Small sources such as the midday sun cast sharp shadows."]]},
+
+{t:"Golden hour and midday", m:"Light and colour",
+ b:["Golden hour is the hour after sunrise and the hour before sunset. The sun is low, the light is warm and soft, and shadows are long. It makes almost everything look better. Blue hour is the short time after sunset when the sky turns deep blue and street lights glow.",
+    "Midday sun is the hardest to use. It comes from above and gives harsh shadows. Do not give up, though. Move to open shade, shoot toward the light with the subject lit from behind, look for strong shapes and shadows, or go black and white.",
+    "Example: a market at noon. The faces are harsh. Step into the shade of an awning and the light on faces becomes soft and even."],
+ c:"At golden hour the vintage recipe can look too orange. The Plan tab lowers the red shift for you, and you can lower it further if needed.",
+ q:[["Golden hour is:",["The hour around noon","The hour after sunrise and before sunset","Any time after dark"],1,"The sun is low then and the light is warm and soft."],
+    ["A good fix for harsh midday faces:",["Move into open shade","Raise ISO","Switch to f/16"],0,"Shade turns hard direct sun into soft light."],
+    ["Blue hour is:",["Right at noon","Dawn only","Shortly after sunset when the sky is deep blue"],2,"It is the short twilight period when the sky is rich blue."]]},
+
+{t:"White balance and colour", m:"Light and colour",
+ b:["Different light has different colours. Candles are orange, daylight is neutral, shade is bluish. Our brain corrects this without effort, but a camera must be told. That correction is called white balance.",
+    "It is measured in Kelvin. About 3000 K is warm, such as a candle or a bulb. About 5500 K is daylight. 7000 K is cool, such as shade. Auto White Balance guesses the right correction, and it is right most of the time.",
+    "You can also shift the result on purpose. Adding red and removing blue gives a warmer picture. That is exactly what the vintage recipe does with R +3 and B −2.",
+    "Example: indoors under a yellow bulb, White Priority makes a white wall look white. Ambience Priority keeps some of the warm glow, which often feels more like the real scene."],
+ c:"White Balance is in Image Quality Setting page 2. Open an option and use the focus stick to shift it toward red or blue.",
+ q:[["White balance corrects for:",["The colour of the light","Sharpness","Depth of field"],0,"It tells the camera what white should look like in this light."],
+    ["Shade usually looks:",["Orange","Cool and bluish","Green"],1,"Open shade is lit by the blue sky, so it looks cool."],
+    ["Adding red and removing blue gives a:",["Cooler look","Sharper look","Warmer look"],2,"More red and less blue shifts colours toward warm."]]},
+
+{t:"Film simulations", m:"Your camera's look",
+ b:["Fujifilm built colour and contrast styles that mimic its classic films. They are called film simulations and they are a main reason people love Fuji cameras. The camera applies them to JPEG pictures.",
+    "The main ones. Provia/Standard is balanced and true to life. Velvia/Vivid is rich and punchy, great for landscapes. Astia/Soft is gentle on skin tones. Classic Chrome is muted and moody, with a documentary feel. Classic Neg. has strong contrast and a vintage colour shift. Eterna/Cinema is soft and film-like for video. Acros is black and white with a beautiful grain.",
+    "Example: the same sunny street shot with Velvia looks bright and glowing. With Classic Chrome it looks calmer and more serious, like a magazine photo from the 1970s."],
+ c:"Film Simulation is the first item on Image Quality Setting page 1. Put it in the Quick menu so you can change it fast. Remember that RAW only files do not get the film look baked in.",
+ q:[["Which film simulation is rich and punchy?",["Classic Chrome","Velvia/Vivid","Eterna/Cinema"],1,"Velvia is saturated and contrasty."],
+    ["Film simulations are applied to:",["JPEG files","Nothing, they are only for fun","Only video"],0,"They shape the JPEG output. A RAW file keeps the unprocessed data."],
+    ["Acros is:",["A warm colour style","A vivid colour style","A black and white style"],2,"Acros is the black and white film simulation."]]},
+
+{t:"Building a recipe", m:"Your camera's look",
+ b:["A recipe is a film simulation plus a handful of fine adjustments. Each adjustment does one job. Learn them and you can read any recipe.",
+    "Grain Effect adds film-like texture. Roughness sets how strong, and size sets how coarse. Color Chrome Effect and FX Blue keep strong colours rich instead of flat. White Balance shift tints the whole picture warm or cool. Highlight tone changes how bright areas look. Shadow tone changes dark areas. Higher values mean more contrast. Color raises or lowers the saturation. Sharpness changes edge crispness and lower values feel more filmic. Clarity changes mid-tone contrast, giving a punchier or softer feel. High ISO NR smooths noise, and a low value keeps grit.",
+    "Example: the Warm Vintage Pop recipe uses Classic Chrome, strong large grain, R +3 B −2 warmth, Color +3 and Sharpness −1. Each of those choices adds one part of the look."],
+ c:"Open the Recipes tab and tap Show values on Warm Vintage Pop. Each line explains what the setting does with an example.",
+ q:[["Raising Color does:",["Makes the picture sharper","Makes colours stronger","Adds grain"],1,"Color controls saturation."],
+    ["A negative Sharpness value gives a:",["Softer, more filmic look","Harsher look","Brighter look"],0,"Lower sharpness softens edges."],
+    ["White Balance shift is used to:",["Reduce noise","Blur the background","Tint the picture warmer or cooler"],2,"Shifting toward red or blue changes the overall tint."]]},
+
+{t:"Dynamic range, JPEG and RAW", m:"Your camera's look",
+ b:["Dynamic range is how much difference between the brightest and darkest parts a camera can capture. Real scenes often have more than a sensor can hold, so you lose the sky or the shadows.",
+    "The Dynamic Range setting helps protect highlights. 100% is normal. 200% keeps more detail in bright areas and needs ISO 250 or higher. 400% needs ISO 500 or higher. D Range Priority is an automatic version, and any setting other than Off overrides your own Tone Curve and Dynamic Range values.",
+    "A RAW file is the unprocessed data from the sensor. It holds far more room to recover highlights and shadows when you edit. A JPEG is the finished picture with the film simulation baked in. Fine+RAW keeps both.",
+    "Example: a sunny street with white shirts. With DR200 the shirts keep detail. A JPEG alone is enough when you trust your recipe. A RAW is a safety net for difficult light."],
+ c:"Dynamic Range is in Image Quality Setting page 2. Image Quality, with the RAW options, is on page 1.",
+ q:[["Dynamic Range 200% needs:",["ISO 250 or higher","ISO 125 only","A tripod"],0,"The camera needs at least ISO 250 for 200%."],
+    ["A RAW file is:",["A compressed copy for sharing","The unprocessed sensor data","A black and white photo"],1,"RAW keeps all the data so you can edit more."],
+    ["D Range Priority set to anything but Off will:",["Add grain","Switch the camera to RAW","Override your Tone Curve and Dynamic Range"],2,"It takes over those two settings."]]},
+
+{t:"The ND filter", m:"Your camera's look",
+ b:["ND stands for neutral density. It is a dark filter that cuts light without changing colour. The X100VI has one built in and it reduces light by 4 stops, so the picture gets 16 times less light.",
+    "Why use it? Two reasons. First, to use a wide aperture in bright sun. At f/2 in full sun the camera runs out of fast shutter speeds and overexposes. The ND filter fixes that and keeps your blurry background. Second, to use a slow shutter in daylight. This turns moving water or clouds into silky streaks.",
+    "The big mistake is forgetting it is on. Indoors, photos then come out four stops too dark.",
+    "Example: a portrait at f/2 on a sunny beach, with ND On. A waterfall at 1/4 second on a tripod in cloudy light, with ND On."],
+ c:"ND Filter is in Shooting Setting page 3. Consider assigning it to a function button so you can switch it quickly, and always check it when photos look too dark.",
+ q:[["The built-in ND filter reduces light by:",["1 stop","4 stops","10 stops"],1,"It is a 4 stop filter."],
+    ["A good use of the ND filter is:",["Photographing in a dark room","Night photography","A wide aperture portrait in bright sun"],2,"It lets you keep f/2 without overexposing."],
+    ["Your indoor photos are far too dark. First check:",["Whether the ND filter was left on","The battery","The self-timer"],0,"A forgotten ND filter is a very common cause."]]},
+
+{t:"Shutter types and silence", m:"Your camera's look",
+ b:["The X100VI has two ways of making an exposure. The mechanical shutter is a real physical shutter in the lens. It is fast and reliable. The electronic shutter reads the sensor directly, which is completely silent and allows very fast speeds.",
+    "The electronic shutter has costs. Fast moving subjects, such as a passing bike or a swung golf club, can look slanted. Some artificial lights make stripes called banding. It also cannot be used with flash.",
+    "The mechanical shutter's top speed varies with the aperture. It reaches 1/2000 at f/2 and 1/4000 at f/4.5. The default setting, Mechanical + Electronic, switches automatically, so in bright sun at f/2 the camera uses the electronic shutter by itself.",
+    "Example: a quiet church. Switch to Electronic and turn off the sounds. For a fast subject use Mechanical."],
+ c:"Shutter Type is in Shooting Setting page 2. The silent set-up is Shutter Type Electronic plus Sound & Flash Off under Set-Up, User Setting page 2.",
+ q:[["The electronic shutter is:",["Silent","Loud","Only for flash"],0,"It makes no mechanical sound."],
+    ["A risk of the electronic shutter is:",["Higher ISO","Fast subjects can look slanted","It cannot take colour"],1,"Reading the sensor takes time, so fast motion can distort."],
+    ["The electronic shutter cannot be used with:",["Film simulations","A tripod","Flash"],2,"Flash needs the mechanical shutter."]]},
+
+{t:"Using flash", m:"In the field",
+ b:["Flash is not only for dark rooms. The best use is fill flash. When the sun is behind your subject, the face goes dark. A small flash fills the face with light and balances it against the bright background.",
+    "Flash does not need to be strong. A touch of fill makes a face look natural. Too much looks harsh and flat. In very dark places, flash can freeze movement but it flattens the light and erases the mood, so use it sparingly.",
+    "Red-eye is caused by flash close to the lens. The Red Eye Removal option helps, and it works best in TTL flash mode.",
+    "Example: a friend stands in front of a sunset. Without flash they are a silhouette. With a gentle fill flash and a small plus compensation, you see their face and the glowing sky."],
+ c:"The Built-In Flash setting is in Flash Setting. The flash only works with the mechanical shutter, so Shutter Type must not be set to Electronic. Pre-Shot also turns flash off.",
+ q:[["Fill flash is used to:",["Make the sky darker","Light a face against a bright background","Freeze the stars"],1,"It balances a dark foreground with a bright background."],
+    ["Flash can be used with:",["The mechanical shutter","The electronic shutter","Silent mode"],0,"Electronic and silent modes disable the flash."],
+    ["Too much flash usually gives:",["Soft light","More colour","A harsh, flat look"],2,"Strong flash flattens faces and shadows."]]},
+
+{t:"Shooting portraits", m:"In the field",
+ b:["Good portraits come from light, background and eyes. Start with the light. A window, open shade or an overcast day give soft, flattering light. Turn your subject so the light falls on their face from a slight angle.",
+    "Then the background. Pick a calm one. Put your subject well away from it and shoot at f/2 or f/2.8 so it blurs. Set Face/Eye Detection On with Eye Auto so the camera focuses on the nearest eye. Eyes must be sharp, even if the rest is soft.",
+    "On a 35 mm equivalent lens, do not push too close to the face. Wide lenses stretch a nose or forehead that is near the lens. About 1 to 2 metres is comfortable. Include some of the surroundings, which tells a story about the person.",
+    "Example: a friend by a window at f/2.8, ISO on A. Ask them to look slightly past you for a natural feel."],
+ c:"The Plan tab, with People as the scene, sets this up for you. Add Blurry background as a goal to push to f/2.",
+ q:[["Which light is best for flattering portraits?",["Hard noon sun from above","Soft light from a window or shade","Flash from the camera in daylight"],1,"Soft light is gentle on skin and shadows."],
+    ["What must be sharpest in a portrait?",["The eyes","The ears","The background"],0,"Viewers look at the eyes first."],
+    ["With a wide lens, getting very close to a face:",["Makes it sharper","Removes noise","Stretches and distorts features"],2,"A wide lens close to the face exaggerates parts that are near the lens."]]},
+
+{t:"Landscapes and travel", m:"In the field",
+ b:["Landscapes are about layers and light. Start with a plan. Use a narrow aperture such as f/8 so near and far are sharp, and the lowest ISO for clean detail. Focus Single (S), and put the focus point about a third into the scene.",
+    "Include something in the foreground, such as rocks, a path or flowers. It gives the picture depth and leads the eye inwards. Keep the horizon level using the grid or the electronic level.",
+    "Watch the sky. A bright sky next to dark land is where Dynamic Range 200% helps. Check the histogram and lower the exposure slightly if the sky is blown.",
+    "For travel, shoot the details as well as the big views. A doorway, a market stall or a sign tells the story of a place just as well as a wide view."],
+ c:"The Plan tab with Landscape and Sunny light gives f/8, ISO 125 or Auto 1 and Single Point focus. Add Very bright and dark parts under Extras for DR200.",
+ q:[["A sensible aperture to keep a landscape sharp:",["f/8","f/2","As wide as possible"],0,"Mid-range apertures keep both foreground and distance sharp."],
+    ["A foreground element in a landscape adds:",["Noise","Depth","Colour cast"],1,"It gives a sense of distance and leads the eye."],
+    ["A bright sky above dark land is a good case for:",["ND filter off","Flash","Dynamic Range 200%"],2,"It protects highlights in the sky."]]},
+
+{t:"Low light and night", m:"In the field",
+ b:["Dim light is the hardest test. You have three tools. A wide aperture, f/2, lets in the most light. A higher ISO brightens the picture and you accept some noise. A steady camera allows a slower shutter. Use all three.",
+    "ISO Auto presets help here. Auto 2 allows a slower shutter and keeps ISO lower for still subjects. Auto 3 keeps the shutter fast and pushes ISO up for moving people.",
+    "Do not over-brighten. A night street should look like night. Use exposure compensation of −2/3 to −1 so the lights glow against dark shadows. Look for lit signs, street lamps and reflections in wet streets.",
+    "On a tripod, use ISO 125, the 2 second self-timer and IS Mode Off. Exposures of a second or more look clean this way. Long Exposure NR keeps them clean but adds saving time.",
+    "Example: a lit shop window at night, handheld at f/2, 1/60 and ISO 3200 with −2/3 compensation."],
+ c:"Try the Plan tab with Night, Street. It picks f/2, an ISO Auto preset and the −2 exposure compensation.",
+ q:[["Which is the first tool in dim light?",["A narrow aperture","A wide aperture","A very low ISO"],1,"f/2 lets in the most light."],
+    ["To keep a night street looking like night you should:",["Use minus exposure compensation","Use maximum plus compensation","Turn on the ND filter"],0,"Minus values keep it dark and moody."],
+    ["For a long exposure on a tripod, IS Mode should be:",["Continuous","Shooting Only","Off"],2,"With a steady camera you turn stabilisation off."]]},
+
+{t:"Your routine and review habit", m:"In the field",
+ b:["Great photographers do not remember a hundred settings. They run a short routine before each shot. Here is a five question version for you.",
+    "1. What is the light? Sun, cloud, indoors or dark. 2. Does the subject move? That decides the shutter speed and the focus mode. 3. Do I want a blurry background or everything sharp? That decides the aperture. 4. Is the brightness right? Check the screen and the histogram, and use compensation. 5. Is focus on the right thing? Check the focus square.",
+    "Then build a review habit. Once a week, look through your photos and pick the five best and the five worst. For each, ask one question: why? Light, background, timing, focus or settings? Pattern spotting like this is how you improve fastest.",
+    "You have finished the course. Keep the Plan tab nearby as a checklist, use the Reference tab when you meet an unfamiliar setting, and repeat any lesson whose quiz you found hard."],
+ c:"Use the Plan tab as a shortcut for the first four questions. Over time you will notice you already know the answers.",
+ q:[["Which question decides the aperture?",["How strong is the flash?","Do I want blur behind the subject or everything sharp?","Which card is installed?"],1,"Depth of field choice sets the aperture."],
+    ["A moving subject mainly changes:",["The shutter speed and focus mode","The colour space","The file name"],0,"Movement needs a fast shutter and usually C focus."],
+    ["The best way to improve quickly is to:",["Never review your photos","Buy more gear","Review your best and worst photos and ask why"],2,"Reviewing with a question teaches you what works."]]}
+];
+
+/* ===== SECTION course2.js ===== */
+/* Course extras. SHOTS[n-1] is the practice shot for day n. DIA maps a day number to a diagram key. */
+const SHOTS = [
+"Photograph the same window twice. First aim at the bright window, then aim at the darker wall beside it. Watch how the camera changes the brightness of the whole picture. That choice is what you will learn to control.",
+"Put the shutter speed dial on A. Turn the aperture ring to f/2 and photograph a mug on a table. Move the ring to f/8 and shoot the same view. Compare which one shows the background clearly, and note the shutter speed the camera picked each time.",
+"Place an object close to you and a bright background about three metres behind it. Shoot at f/2, then f/8. Then move the object right up to the background and shoot f/2 again. Notice how distance changes the blur as much as the aperture does.",
+"Photograph something moving, such as a person walking, a tap running or a tram passing. Put the aperture ring on A and the shutter dial on 1/1000, then on 1/15. Compare how the movement looks. Look at the ISO the camera chose too.",
+"Photograph a still object five times at 1/15 sec holding the camera in your hands, then five times at 1/125. Count how many are sharp in each set. Try breathing out slowly and tucking your elbows in for the slow set.",
+"In a dim room, shoot one scene at ISO 125 and again at ISO 6400. Open both in playback and zoom in with the rear command dial. Find the speckles in the high ISO one. Decide how much noise you can live with.",
+"Pick one scene and make three versions. One with the most background blur you can get, one that freezes movement, and one with everything sharp. Write down which setting you changed for each and what you gave up.",
+"Photograph the same scene in three modes. A mode: aperture ring on f/4 and shutter dial on A. S mode: ring on A and dial on 1/250. P mode: both on A. Note which settings the camera chose in each.",
+"Photograph a white sheet of paper at 0, then at +1. Photograph something black at 0, then at minus 1. See which versions look right, and remember that snow and dark scenes fool the camera the same way.",
+"Turn on the histogram in Disp. Custom Setting. Shoot one scene at exposure compensation minus 2, 0 and plus 2. Watch the graph slide left and right. Then find the version where the graph sits comfortably in the middle.",
+"Put a person in front of a bright window. Turn Face/Eye Detection Off so Photometry becomes available. Shoot once with Multi and once with Spot aimed at the face. Compare how the face and the window look in each.",
+"Photograph a person walking towards you five times with the focus mode switch on S, then five times on C. Count how many are sharp in each set. This is the whole reason continuous focus exists.",
+"Set AF Mode to Single Point. Place a subject off to one side and move the focus point onto it with the focus lever, then shoot. Do this five times without focusing and then recomposing. It is the fastest way to get accurate focus.",
+"Shoot a friend's face at f/2 from close range and aim at one eye. Look at the ears and hair in playback. Then shoot from further away at the same f/2. Compare how thin the sharp zone is in each.",
+"Turn on the grid in Disp. Custom Setting. Take five photos with the subject in the middle, then the same five with the subject on a grid line crossing. Choose your favourite of the ten and think about why.",
+"Find one leading line such as a road, a fence or a corridor and one natural frame such as a doorway or a window. Photograph each. Put your subject where the lines point or inside the frame.",
+"Take a busy photo of a scene. Then retake it three times, each time removing something. Step closer, change your angle or wait for people to leave. Compare the first photo with the last one.",
+"Photograph the same object beside a window and then under a bare lamp or in direct sun. Look at the shadow edges. Soft light gives gentle shadows and hard light gives sharp ones. Decide which suits the object.",
+"Photograph the same spot at midday and again within the hour before sunset. Check the sunset time on your phone first, because in winter it comes early. Compare shadow length, colour and mood.",
+"Photograph a white sheet of paper under a warm bulb three times. Set white balance to Auto, then Incandescent, then Daylight. Notice how the paper turns from white to orange or blue.",
+"Take one RAW photo of a colourful scene. In playback press the Q button and apply four different film simulations to it. Pick your favourite and write down why. This costs you nothing since the RAW file stays untouched.",
+"Load your Warm Vintage Pop recipe into C1. Shoot five different scenes with it. Decide where it looks great and where it is too strong. Then change only one value in the recipe and shoot the worst scene again.",
+"Photograph a bright window scene with Dynamic Range set to Auto, then 200% (you need ISO 250 or more). Compare how much sky detail survives. Look at the highlights first, as that is where the difference shows.",
+"On a bright day or beside a bright window, shoot at f/2 with the ND filter Off, then On. Watch which shutter speed the camera picks. Then turn the ND filter Off again so tomorrow's photos do not come out dark.",
+"In a quiet place, shoot with Shutter Type on Mechanical and then Electronic. Notice the silence. Then pan the camera quickly past a vertical line such as a door frame with the electronic shutter and look for a slant.",
+"Photograph a person with their back to a bright window, once with flash off and once with flash on. Compare the face brightness and the window. Notice how fill flash rescues a face without ruining the background.",
+"Shoot a portrait at f/2 with Face/Eye Detection On, from the chest up. Take ten frames, then pick the best and write down why. Check whether the nearest eye is sharp in each one.",
+"Photograph a view at f/8 and ISO 125 with the horizon on a third and something interesting in the foreground. Take five frames, changing only your position. Compare how the foreground changes the depth.",
+"In the evening, photograph a lit street handheld with ISO Auto 3. Then brace the camera on a wall at 1/15 with the 2 second self-timer. Compare the noise, the sharpness and the mood of the two.",
+"Open your last 30 photos and pick your best three. Open the info screen for each in playback and write down the settings. Note which lesson helped most. This review habit is how you keep improving after day 30."
+];
+
+const DIA = {1:"light", 2:"aperture", 3:"dof", 4:"shutter", 6:"iso", 7:"triangle", 9:"comp", 10:"hist", 11:"meter", 13:"afareas", 14:"distance", 15:"thirds", 16:"lines", 18:"lightq", 19:"sun", 20:"wb", 23:"dr", 24:"nd", 25:"shuttertypes"};
+
+const diaWrap = (w, h, label, cap, inner, defs) => '<div class="dia"><svg viewBox="0 0 ' + w + ' ' + h + '" role="img" aria-label="' + label + '">' + (defs ? '<defs>' + defs + '</defs>' : '') + inner + '</svg><div class="cap">' + cap + '</div></div>';
+const T = (x, y, s, a, extra) => '<text x="' + x + '" y="' + y + '" text-anchor="' + (a || "middle") + '"' + (extra || "") + '>' + s + '</text>';
+const INK = "#0F0F0F", MUTE = "#8b8a82", GRN = "#2E5E3E", RED = "#B3261E", PAPER = "#F4F3EC";
+
+function seedRng(seed) { let s = seed; return () => { s = (s * 16807) % 2147483647; return s / 2147483647; }; }
+
+const DIAGS = {
+  light: () => {
+    const box = (x, w, t1, t2) => '<rect x="' + x + '" y="40" width="' + w + '" height="52" rx="8" fill="#fff" stroke="' + INK + '" stroke-width="1.5"/>' + T(x + w / 2, 62, t1, "middle", ' font-weight="700"') + T(x + w / 2, 78, t2);
+    const arr = x => '<path d="M' + x + ' 66h18m-6 -5l6 5l-6 5" fill="none" stroke="' + INK + '" stroke-width="1.5"/>';
+    return diaWrap(340, 112, "Light flows through the lens opening, the shutter time and the ISO boost to become a photo", "Everything you set on the camera controls how much light reaches the sensor and for how long.",
+      '<circle cx="22" cy="66" r="11" fill="#E8B923"/>' + T(22, 98, "Light") + arr(38) + box(58, 72, "Aperture", "how wide") + arr(132) + box(154, 72, "Shutter", "how long") + arr(228) + box(250, 82, "ISO", "how boosted"));
+  },
+  aperture: () => {
+    const fs = [2, 2.8, 4, 5.6, 8, 16];
+    let s = "";
+    fs.forEach((f, i) => { const cx = 28 + i * 52, r = 40 / f * 1; s += '<circle cx="' + cx + '" cy="48" r="22" fill="' + INK + '"/><circle cx="' + cx + '" cy="48" r="' + (r).toFixed(1) + '" fill="' + PAPER + '"/>' + T(cx, 92, "f/" + f); });
+    return diaWrap(340, 104, "Lens openings from f/2 wide to f/16 narrow", "A small f-number means a big opening, lots of light and a blurry background. A big f-number means a small opening, less light and more of the scene sharp.", s);
+  },
+  dof: () => {
+    const panel = (x, sd, lab) => {
+      let s = '<rect x="' + x + '" y="8" width="100" height="100" rx="8" fill="#fff" stroke="' + INK + '" stroke-width="1.5"/><g filter="url(#b' + sd + ')">';
+      [[18, 28], [52, 22], [80, 40], [30, 62], [76, 74], [58, 50]].forEach(p => { s += '<circle cx="' + (x + p[0]) + '" cy="' + p[1] + '" r="9" fill="#E8B923" opacity=".8"/>'; });
+      s += '</g><circle cx="' + (x + 50) + '" cy="62" r="11" fill="' + INK + '"/><rect x="' + (x + 38) + '" y="74" width="24" height="30" rx="8" fill="' + INK + '"/>' + T(x + 50, 124, lab);
+      return s;
+    };
+    const defs = '<filter id="b5"><feGaussianBlur stdDeviation="5"/></filter><filter id="b2"><feGaussianBlur stdDeviation="2"/></filter><filter id="b0"><feGaussianBlur stdDeviation="0.2"/></filter>';
+    return diaWrap(340, 134, "Same portrait at three apertures with decreasing background blur", "The person stays sharp in all three. Only the background changes. Lower f-number, softer background.", panel(6, 5, "f/2") + panel(118, 2, "f/5.6") + panel(230, 0, "f/16"), defs);
+  },
+  shutter: () => {
+    const row = (y, lab, len, op) => T(8, y + 5, lab, "start", ' font-weight="700"') + '<rect x="' + (170 - len) + '" y="' + (y - 7) + '" width="' + len + '" height="14" rx="7" fill="' + INK + '" opacity="' + op + '"/><circle cx="170" cy="' + y + '" r="8" fill="' + INK + '"/>' + '';
+    return diaWrap(340, 120, "A moving dot drawn as a sharp dot at a fast shutter and a long smear at a slow one", "A ball moving left to right. A fast shutter freezes it. A slow shutter lets it travel while the sensor is looking, so it smears.",
+      row(24, "1/1000", 0, 0) + row(60, "1/60", 40, 0.35) + row(96, "1/4", 130, 0.25));
+  },
+  iso: () => {
+    const panel = (x, n, lab, seed) => {
+      const r = seedRng(seed); let s = '<rect x="' + x + '" y="8" width="96" height="84" rx="8" fill="#BDBCB3" stroke="' + INK + '" stroke-width="1.5"/>';
+      for (let i = 0; i < n; i++) s += '<rect x="' + (x + 3 + r() * 90).toFixed(1) + '" y="' + (11 + r() * 78).toFixed(1) + '" width="2" height="2" fill="' + (r() > 0.5 ? "#fff" : INK) + '"/>';
+      return s + T(x + 48, 108, lab);
+    };
+    return diaWrap(340, 120, "Three grey squares with increasing noise at ISO 125, 1600 and 12800", "Higher ISO brightens a dark scene but adds speckles. Start low and only raise it when you must.", panel(8, 4, "ISO 125", 11) + panel(122, 90, "ISO 1600", 23) + panel(236, 420, "ISO 12800", 37));
+  },
+  triangle: () => {
+    const node = (x, y, t, e) => '<circle cx="' + x + '" cy="' + y + '" r="26" fill="#fff" stroke="' + INK + '" stroke-width="1.5"/>' + T(x, y + 4, t, "middle", ' font-weight="700"') + T(x, y + (y < 60 ? -34 : 42), e);
+    return diaWrap(340, 164, "Aperture, shutter speed and ISO linked in a triangle", "Change one and the light changes. Change another to put it back. Each also has its own side effect, shown outside each circle.",
+      '<path d="M170 44L70 126H270Z" fill="none" stroke="' + INK + '" stroke-width="1.5"/>' + node(170, 44, "Aperture", "controls background blur") + node(70, 120, "Shutter", "controls motion") + node(270, 120, "ISO", "controls noise"));
+  },
+  comp: () => {
+    let s = "";
+    for (let i = 0; i < 7; i++) { const g = Math.round(40 + i * 30); s += '<rect x="' + (14 + i * 45) + '" y="20" width="42" height="42" rx="6" fill="rgb(' + g + ',' + g + ',' + g + ')" stroke="' + INK + '" stroke-width="1"/>' + T(35 + i * 45, 82, (i - 3 > 0 ? "+" : i - 3 < 0 ? "−" : "") + Math.abs(i - 3)); }
+    return diaWrap(340, 110, "Exposure compensation scale from minus 3 darker to plus 3 brighter", "Turn the dial to plus for a brighter photo and to minus for a darker one. Snow needs plus, a moody night street needs minus.", s + T(14, 104, "darker", "start") + T(326, 104, "brighter", "end"));
+  },
+  hist: () => {
+    const p = (x, d, lab, ok) => '<rect x="' + x + '" y="8" width="100" height="70" rx="6" fill="#fff" stroke="' + INK + '" stroke-width="1.5"/><path transform="translate(' + x + ',0)" d="' + d + '" fill="' + (ok ? GRN : RED) + '" opacity=".75"/>' + T(x + 50, 98, lab, "middle", ' font-weight="700"') + T(x + 4, 112, "dark", "start", ' fill="' + MUTE + '"') + T(x + 96, 112, "bright", "end");
+    return diaWrap(340, 122, "Three histograms: too dark, balanced, too bright", "A histogram counts pixels by brightness, dark on the left and bright on the right. Piling against either edge means lost detail.",
+      p(6, "M10 76Q16 20 30 24Q44 28 60 76Z", "Too dark", false) + p(120, "M12 76Q40 70 54 22Q70 70 96 76Z", "Balanced", true) + p(234, "M40 76Q62 24 84 22Q94 20 96 76Z", "Too bright", false));
+  },
+  meter: () => {
+    const f = (x, lab, inner) => '<rect x="' + x + '" y="8" width="100" height="70" rx="6" fill="#fff" stroke="' + INK + '" stroke-width="1.5"/>' + inner + T(x + 50, 98, lab, "middle", ' font-weight="700"');
+    return diaWrap(340, 108, "Three metering areas: multi covers the frame, centre weighted the middle, spot a small circle", "The metering mode decides which part of the picture the camera measures to choose the brightness.",
+      f(6, "Multi", '<rect x="12" y="14" width="88" height="58" rx="4" fill="' + GRN + '" opacity=".3"/>') + f(120, "Centre", '<ellipse cx="170" cy="43" rx="30" ry="22" fill="' + GRN + '" opacity=".45"/>') + f(234, "Spot", '<circle cx="284" cy="43" r="7" fill="' + GRN + '" opacity=".8"/>'));
+  },
+  afareas: () => {
+    const f = (x, lab, inner) => '<rect x="' + x + '" y="8" width="100" height="70" rx="6" fill="#fff" stroke="' + INK + '" stroke-width="1.5"/>' + inner + T(x + 50, 98, lab, "middle", ' font-weight="700"');
+    return diaWrap(340, 108, "Three autofocus areas: single point, zone and wide tracking", "Single Point is exact. Zone looks in a box. Wide and Tracking searches the whole frame and follows the subject.",
+      f(6, "Single Point", '<rect x="46" y="34" width="16" height="16" fill="none" stroke="' + GRN + '" stroke-width="2"/>') + f(120, "Zone", '<rect x="148" y="24" width="46" height="36" fill="none" stroke="' + GRN + '" stroke-width="2" stroke-dasharray="4 2"/>') + f(234, "Wide/Tracking", '<rect x="240" y="14" width="88" height="58" fill="none" stroke="' + GRN + '" stroke-width="1.5" stroke-dasharray="2 3"/><circle cx="284" cy="43" r="9" fill="none" stroke="' + GRN + '" stroke-width="2"/>'));
+  },
+  distance: () => {
+    const row = (y, gap, lab) => '<rect x="10" y="' + (y - 7) + '" width="26" height="14" rx="3" fill="' + INK + '"/>' + T(23, y + 22, "camera", "middle", ' fill="' + MUTE + '"') + '<circle cx="110" cy="' + y + '" r="7" fill="' + GRN + '"/><rect x="' + (110 + gap) + '" y="' + (y - 18) + '" width="6" height="36" fill="' + INK + '"/>' + '<path d="M120 ' + y + 'h' + (gap - 14) + 'm-6 -4l6 4l-6 4" fill="none" stroke="' + MUTE + '" stroke-width="1.2"/>' + T(150, y - 16, lab, "start", ' font-weight="700"');
+    return diaWrap(340, 120, "Subject close to the background gives little blur, far from it gives a lot", "Same lens and same f-number. The further the background is behind your subject, the softer it gets.", row(34, 50, "background sharp") + row(86, 150, "background blurry"));
+  },
+  thirds: () => {
+    let s = '<rect x="20" y="8" width="300" height="190" rx="8" fill="#fff" stroke="' + INK + '" stroke-width="1.5"/>';
+    [120, 220].forEach(x => { s += '<path d="M' + x + ' 8v190" stroke="' + MUTE + '" stroke-width="1"/>'; });
+    [71, 134].forEach(y => { s += '<path d="M20 ' + y + 'h300" stroke="' + MUTE + '" stroke-width="1"/>'; });
+    s += '<path d="M20 134Q120 112 220 130T320 126V198H20Z" fill="' + GRN + '" opacity=".25"/><circle cx="220" cy="71" r="11" fill="' + RED + '"/>' + T(235, 52, "subject", "start", ' font-weight="700"') + T(40, 124, "horizon on a line", "start");
+    return diaWrap(340, 208, "A frame divided in thirds with the subject on a crossing and the horizon on a line", "Place the subject where two lines cross and the horizon on a line instead of the centre. It feels balanced.", s);
+  },
+  lines: () => {
+    let s = '<rect x="10" y="8" width="150" height="110" rx="6" fill="#fff" stroke="' + INK + '" stroke-width="1.5"/>';
+    [[20, 118], [60, 118], [110, 118], [150, 118]].forEach(p => { s += '<path d="M' + p[0] + ' ' + p[1] + 'L85 48" stroke="' + INK + '" stroke-width="1.5"/>'; });
+    s += '<circle cx="85" cy="44" r="5" fill="' + RED + '"/>' + T(85, 138, "Leading lines", "middle", ' font-weight="700"');
+    s += '<rect x="180" y="8" width="150" height="110" rx="6" fill="#fff" stroke="' + INK + '" stroke-width="1.5"/><rect x="198" y="22" width="114" height="82" rx="4" fill="none" stroke="' + INK + '" stroke-width="5"/><circle cx="255" cy="64" r="10" fill="' + RED + '"/>' + T(255, 138, "A frame inside the frame", "middle", ' font-weight="700"');
+    return diaWrap(340, 150, "Lines that lead the eye to a subject, and a doorway framing a subject", "Lines pull the eye towards the subject. A doorway, window or branch around it adds depth and focus.", s);
+  },
+  lightq: () => {
+    const p = (x, lab, soft) => '<rect x="' + x + '" y="8" width="150" height="100" rx="8" fill="#fff" stroke="' + INK + '" stroke-width="1.5"/>' + (soft ? '<ellipse cx="' + (x + 75) + '" cy="20" rx="55" ry="9" fill="#E8B923" opacity=".6"/>' : '<circle cx="' + (x + 75) + '" cy="20" r="8" fill="#E8B923"/>') + '<circle cx="' + (x + 62) + '" cy="64" r="16" fill="' + INK + '"/><ellipse cx="' + (x + 100) + '" cy="88" rx="30" ry="8" fill="' + INK + '" opacity=".6"' + (soft ? ' filter="url(#sf)"' : "") + '/>' + T(x + 75, 128, lab, "middle", ' font-weight="700"');
+    return diaWrap(340, 140, "A small light source casts hard sharp shadows and a large one casts soft shadows", "A small source such as the midday sun makes hard, contrasty shadows. A big source such as clouds or a window makes soft, flattering ones.", p(8, "Hard light", false) + p(182, "Soft light", true), '<filter id="sf"><feGaussianBlur stdDeviation="5"/></filter>');
+  },
+  sun: () => {
+    let s = '<path d="M20 120Q170 -30 320 120" fill="none" stroke="' + MUTE + '" stroke-dasharray="4 4" stroke-width="1.5"/><path d="M10 120h320" stroke="' + INK + '" stroke-width="1.5"/>';
+    s += '<circle cx="170" cy="24" r="10" fill="#E8B923"/>' + T(170, 12, "Midday", "middle", ' font-weight="700"') + '<circle cx="44" cy="98" r="10" fill="#E39A2D"/>' + T(8, 64, "Golden hour", "start", ' font-weight="700"') + '<circle cx="296" cy="98" r="10" fill="#E39A2D"/>' + T(332, 64, "Golden hour", "end", ' font-weight="700"');
+    s += '<rect x="165" y="100" width="10" height="20" fill="' + INK + '"/><rect x="165" y="118" width="14" height="3" fill="' + INK + '" opacity=".6"/>' + T(170, 138, "short, harsh shadow") + T(60, 138, "long, warm light") + T(280, 138, "long, warm light");
+    return diaWrap(340, 150, "The sun's path across the sky with low golden hour sun and high midday sun", "Low sun gives long shadows and warm colour. High sun gives short shadows and flat, harsh light.", s);
+  },
+  wb: () => {
+    const k = [[22, "Candle", "1900K"], [92, "Bulb", "2700K"], [170, "Golden hour", "3500K"], [232, "Daylight", "5500K"], [290, "Shade", "7500K"]];
+    let s = '<rect x="10" y="20" width="320" height="30" rx="6" fill="url(#wg)" stroke="' + INK + '" stroke-width="1.5"/>';
+    k.forEach(a => { s += '<path d="M' + a[0] + ' 50v8" stroke="' + INK + '"/>' + T(a[0], 72, a[1], "middle", ' font-weight="700"') + T(a[0], 86, a[2], "middle", ' fill="' + MUTE + '"'); });
+    return diaWrap(340, 98, "Colour temperature strip from warm orange candle light to cool blue shade", "Warm light has a low Kelvin number and cool light a high one. White balance cancels the colour so white things look white.", s, '<linearGradient id="wg" x1="0" x2="1"><stop offset="0" stop-color="#E8741C"/><stop offset=".35" stop-color="#F3C15C"/><stop offset=".65" stop-color="#F4F3EC"/><stop offset="1" stop-color="#7FA9E0"/></linearGradient>');
+  },
+  dr: () => {
+    const p = (x, d, lab, ok) => '<rect x="' + x + '" y="8" width="150" height="76" rx="6" fill="#fff" stroke="' + INK + '" stroke-width="1.5"/><path d="' + d + '" fill="' + (ok ? GRN : RED) + '" opacity=".75"/>' + T(x + 75, 104, lab, "middle", ' font-weight="700"');
+    return diaWrap(340, 118, "A histogram piled against the bright edge compared with one that fits inside", "When bright parts pile on the right edge, detail is lost for good. Dynamic Range 200% squeezes them back inside the graph.",
+      p(8, "M14 80Q40 70 70 40Q110 20 140 16V80Z", "Highlights clipped", false) + p(182, "M188 80Q214 64 244 38Q272 28 300 60Q320 74 326 80Z", "DR 200%", true));
+  },
+  nd: () => {
+    let s = "";
+    for (let i = 0; i < 16; i++) s += '<rect x="' + (14 + (i % 4) * 16) + '" y="' + (22 + Math.floor(i / 4) * 16) + '" width="12" height="12" rx="2" fill="#E8B923"/>';
+    s += '<rect x="108" y="32" width="64" height="44" rx="8" fill="' + INK + '"/>' + T(140, 59, "ND filter", "middle", ' fill="#fff" font-weight="700"') + '<path d="M82 54h22m-6 -5l6 5l-6 5" fill="none" stroke="' + INK + '" stroke-width="1.5"/><path d="M174 54h22m-6 -5l6 5l-6 5" fill="none" stroke="' + INK + '" stroke-width="1.5"/><rect x="214" y="48" width="12" height="12" rx="2" fill="#E8B923"/>' + T(260, 58, "1 of 16", "start", ' font-weight="700"') + T(46, 104, "16 parts of light") + T(220, 104, "left after 4 stops", "middle");
+    return diaWrap(340, 114, "Sixteen units of light pass through the ND filter and one remains", "The X100VI ND filter cuts the light by 4 stops. Only one sixteenth gets through, so you can use a wide aperture or slow shutter in sunshine.", s);
+  },
+  shuttertypes: () => {
+    const p = (x, lab, slant) => '<rect x="' + x + '" y="8" width="150" height="80" rx="8" fill="#fff" stroke="' + INK + '" stroke-width="1.5"/><path d="' + (slant ? "M" + (x + 40) + " 70L" + (x + 58) + " 30H" + (x + 108) + "L" + (x + 90) + " 70Z" : "M" + (x + 40) + " 70V30H" + (x + 90) + "V70Z") + '" fill="' + INK + '"/>' + T(x + 75, 108, lab, "middle", ' font-weight="700"');
+    return diaWrap(340, 120, "A square object drawn straight with a mechanical shutter and slanted with an electronic shutter", "An electronic shutter reads the sensor line by line. A fast subject moves while it does, so it can look slanted.", p(8, "Mechanical", false) + p(182, "Electronic, fast subject", true));
+  }
+};
+
+function diaFor(n) {
+  const k = DIA[n];
+  return k && DIAGS[k] ? DIAGS[k]() : "";
+}
+
+/* ===== SECTION opts.js ===== */
+/* Options and what each one results in. Checked against the official X100VI manual pages. Paraphrased. */
+const OPTS = {
+/* camera controls */
+ap:[["A","The camera picks the aperture. With the shutter dial on a speed this gives shutter priority"],["f/2","Widest opening. Most light and the most background blur"],["f/2.8 to f/5.6","Middle values. A balance of light, sharpness and some blur"],["f/8 to f/16","Narrow opening. Less light and more of the scene in focus"]],
+ss:[["A","The camera picks the shutter speed. With the ring on an f-number this gives aperture priority"],["Fast speeds such as 1/1000","Freeze fast movement"],["Slow speeds such as 1/30 and slower","Blur movement and need a steady camera"]],
+iso:[["A","The camera picks ISO within the limits you set in ISO Auto Setting"],["125","Cleanest picture, needs plenty of light"],["Very high values","Brighten dark scenes but add visible noise"]],
+ec:[["Plus values","Brighter picture"],["0","No correction"],["Minus values","Darker picture"]],
+drive:[["Still image","One photo per press"],["CH High Speed Burst","Keeps shooting while you hold the shutter. About 11 frames per second with the mechanical shutter. About 20 with the electronic shutter, which crops the view by 1.29 times"],["Other drive modes","The drive menu holds further modes such as self-timer and bracketing. Open it on the camera to see all of them"]],
+fm:[["S","Single. Focuses once and locks while you half-press"],["C","Continuous. Keeps refocusing while you half-press"],["M","Manual. You focus by turning the focus ring"]],
+
+/* image quality */
+imgsize:[["Large size","The most pixels. At 3:2 it is 7728 × 5152. Best for cropping and big prints"],["Medium size","At 3:2 it is 5472 × 3648. Smaller files"],["Small size","At 3:2 it is 3888 × 2592. Smallest files"],["3:2","The camera's natural shape"],["4:3, 16:9, 5:4, 1:1","Other shapes. 16:9 is widescreen and 1:1 is square"]],
+imgqual:[["Fine","Less compression. Higher quality JPEG or HEIF"],["Normal","More compression. Smaller files, more shots per card"],["Fine + RAW","A Fine JPEG plus a RAW copy of every shot"],["Normal + RAW","A Normal JPEG plus a RAW copy"],["RAW","Only the RAW file. No film simulation baked in"]],
+rawrec:[["Uncompressed","Largest RAW files, no compression at all"],["Lossless Compressed","No quality loss, files roughly 30 to 90 percent of uncompressed. Needs compatible software"],["Compressed","Files roughly 25 to 35 percent of uncompressed, with a tiny quality cost"]],
+jpegheif:[["JPEG","Opens everywhere"],["HEIF","Better compression but limited support. Files save as .HIF and must be renamed .HEIC for a computer. Turns off Clarity and forces sRGB"]],
+filmsim:[["Provia/Standard","Balanced, true-to-life look for general use"],["Velvia/Vivid","Rich, saturated colours. Good for landscapes"],["Astia/Soft","Softer contrast. Gentle on skin tones"],["Classic Chrome","Muted colours with stronger shadow contrast"],["Reala Ace","Faithful colour with harder tonality"],["Pro Neg. Hi","Portrait tones with a bit more contrast"],["Pro Neg. Std","Softer portrait tones"],["Classic Neg.","Rich colour with harder tonality"],["Nostalgic Neg.","Amber-tinted highlights, a warm nostalgic look"],["Eterna/Cinema","Film-like movie tones, soft and low in saturation"],["Eterna Bleach Bypass","Low saturation with high contrast"],["Acros","Detailed black and white. Variants with Ye, R or G filter"],["Monochrome","Black and white. Variants with Ye, R or G filter"],["Sepia","Brown-toned single colour look"]],
+mono:[["Warm to cool axis","Tints the black and white image toward warm brown or cool blue"],["Green to magenta axis","Tints the image toward green or magenta"]],
+grain:[["Roughness Strong","Obvious film grain"],["Roughness Weak","Subtle grain"],["Roughness Off","No grain"],["Size Large","Coarser, more visible grain"],["Size Small","Finer grain"]],
+cce:[["Strong","The biggest extension of tone in saturated reds, yellows and greens"],["Weak","A smaller extension"],["Off","No extension. Strong colours can look flat"]],
+fxblue:[["Strong","The biggest tonal extension in blues"],["Weak","A smaller extension"],["Off","None"]],
+smooth:[["Strong","Smoothest skin"],["Weak","Light smoothing"],["Off","Natural skin texture"]],
+wb:[["White Priority","Automatic. Whites stay whiter under warm light such as bulbs"],["Auto","Automatic with a balanced result"],["Ambience Priority","Automatic. Keeps more of the warm glow of the scene"],["Custom 1 to 3","Measured from a white reference you point the camera at"],["Color Temperature","Pick a Kelvin value from 2500 K to 10000 K"],["Daylight","For direct sunshine"],["Shade","For open shade, which is bluish"],["Fluorescent 1, 2 and 3","Three presets for different fluorescent lights"],["Incandescent","For ordinary warm bulbs"],["Underwater","Reduces the blue cast under water"],["Shift (red and blue)","Open an option and nudge the colour toward red or blue"]],
+dr:[["Auto","The camera picks 100 or 200 percent"],["100%","Normal range"],["200%","More detail in bright areas. Needs ISO 250 to 12800"],["400%","The most highlight detail. Needs ISO 500 to 12800. Higher values can show mottling"]],
+drp:[["Off","Your own Tone Curve and Dynamic Range values are used"],["Auto","Contrast is adjusted to the lighting automatically"],["Weak","Moderate effect. ISO 250 to 12800"],["Strong","Very strong effect. ISO 500 to 12800"]],
+tone:[["Higher (up to +4)","Harder, more contrasty in that area"],["0","Neutral"],["Lower (down to −2)","Softer, flatter in that area"]],
+color:[["+1 to +4","More vivid colours"],["0","Standard colour"],["−1 to −4","More muted colours"]],
+sharp:[["+1 to +4","Crisper outlines"],["0","Standard"],["−1 to −4","Softer outlines"]],
+hinr:[["Higher (up to +4)","Less noise but smoother, softer outlines"],["0","Standard"],["Lower (down to −4)","More noise kept and outlines stay visible"]],
+clarity:[["+1 to +5","More definition in mid-tones"],["0","Off. Saves faster"],["−1 to −5","A softer, hazier look. Saving takes longer when not 0"]],
+lenr:[["On","Reduces mottling in long exposures but saving takes longer"],["Off","No reduction"]],
+colorspace:[["sRGB","Recommended for most uses"],["Adobe RGB","A wider colour range for commercial printing"]],
+selcustom:[["Nothing Selected","No bank is loaded"],["Custom 1 to 7","Loads the saved bank"]],
+editcustom:[["Create","Saves the current settings as a new bank"],["Edit/Check","Change or review a saved bank"],["Copy","Copies a bank to another and overwrites it"],["Erase","Deletes a bank"],["Rename","Gives the bank a name"]],
+autoupdate:[["Enable","Changes you make are saved into the selected bank automatically"],["Disable","Changes are not saved until you save them yourself"]],
+
+/* AF/MF */
+afmode:[["Single Point","One small frame that you place"],["Zone","A block of frames"],["Wide/Tracking","The camera uses the whole frame and tracks a subject"],["All","Switches between the others automatically"]],
+zonecustom:[["Zone Custom 1 to 3","Three saved zone shapes used when AF Mode is Zone"]],
+afmodeall:[["Set for AF-S and AF-C separately","Chooses which focus area is used when AF Mode is All"]],
+afc:[["Set 1 Multi Purpose","Standard tracking for typical moving subjects"],["Set 2 Ignore Obstacles","Keeps tracking when things pass in front of the subject"],["Set 3 Accelerating/Decelerating","Copes with speed changes"],["Set 4 Suddenly Appearing","Focuses fast on a subject that enters the area"],["Set 5 Erratic","The hardest subjects with sudden speed changes and big movement"],["Set 6 Custom","You set tracking sensitivity (0 to 4), speed tracking (0 to 2) and zone switching (Front, Auto or Center)"]],
+storeaf:[["Off","Same settings in both orientations"],["Focus Area Only","The focus area can differ by orientation"],["On","Focus mode and focus area can differ by orientation"]],
+afpoint:[["On","Shows the individual focus frames in Zone or Wide/Tracking"],["Off","Hides them"]],
+wrap:[["Enable","The focus frame jumps from one edge of the display to the opposite edge"],["Disable","The frame stops at the edge"]],
+numpoints:[["117 points (9 × 13)","Fewer, quicker to move around"],["425 points (17 × 25)","Finer placement of the focus frame"]],
+preaf:[["On","Keeps adjusting focus before you half-press. Faster focus, more battery use"],["Off","Focus starts only on half-press"]],
+afilluminator:[["On","A small lamp helps focus in the dark. Do not aim it at eyes"],["Off","Lamp stays off"]],
+face:[["Face detection On","Prioritises faces for focus and exposure. Turns Subject Detection Off"],["Eye Off","Faces only"],["Eye Auto","The camera chooses an eye"],["Right Eye Priority","Favours the right eye"],["Left Eye Priority","Favours the left eye"],["Off","No face or eye priority"]],
+subject:[["Animal","Dogs and cats"],["Bird","Birds and insects"],["Automobile","Cars, mainly motorsport types"],["Motorcycle and Bike","Riders"],["Airplane","Cockpits, noses or bodies of aircraft and drones"],["Train","Driver compartments or train fronts"],["Off","Subject detection disabled. Turning it On turns Face/Eye Detection Off"]],
+afmf:[["On","After focus locks, turn the focus ring to adjust by hand"],["Off","No manual adjustment in AF modes"]],
+mfassist:[["Digital Split Image","A split picture in the centre. Align the parts"],["Digital Microprism","A grid pattern that blurs when out of focus and sharpens in focus"],["Focus Peak Highlight","Colours the sharp edges. You choose the colour and strength"],["Off","No assistance"]],
+interlockmf:[["On","The assist shows only while the focus ring is turning"],["Off","The assist stays on screen"]],
+focuscheck:[["On","Zooms in when you turn the focus ring in manual focus"],["Off","No automatic zoom"]],
+interlockspot:[["On","With Spot or Multi metering, the camera meters at the focus frame"],["Off","Metering is independent of the focus frame"]],
+instantaf:[["AF-S","Focuses once when you press the assigned button"],["AF-C","Focuses continuously while the button is held"]],
+dofscale:[["Pixel Basis","Judges sharpness for viewing on screens"],["Film Format Basis","Judges sharpness for prints"]],
+relfocus:[["Release","The shutter fires even if the camera has not focused"],["Focus","The shutter fires only once the camera is in focus"]],
+afrange:[["Off","Searches the whole range"],["Custom","You set a nearest and furthest distance"],["Preset 1 and Preset 2","Use a saved range"]],
+touchmode:[["Touch Shooting","Tap to focus and take the photo"],["AF","Tap to focus. In AF-S focus stays locked until you tap the AF Off icon"],["Area","Tap to move the focus point"],["Off","Touch control disabled"]],
+correctedaf:[["On","In the optical viewfinder, shows the real focus position for subjects about 50 cm away and a green frame on half-press"],["Off","Disabled"]],
+
+/* shooting */
+sports:[["On","Crops the view by 1.29 times and shows a frame. Image size is fixed at the middle size"],["Off","No crop"]],
+preshot:[["On","Saves shots from just before you fully press, with the electronic shutter. Disables flash"],["Off","Normal shooting"]],
+selftimer:[["2 sec","Fires 2 seconds after a full press"],["10 sec","Fires 10 seconds after a full press"],["Off","No delay"]],
+savetimer:[["On","The self-timer stays set after power off"],["Off","The self-timer resets when you switch off"]],
+timerlamp:[["On","The front lamp lights during the countdown"],["Off","The lamp stays dark, for example at night"]],
+interval:[["With in-camera timer","You set the interval, number of shots and start time"],["With external timer","For a remote release that has its own timer"]],
+intervalsmooth:[["On","Evens out exposure changes between frames"],["Off","No smoothing"]],
+intervalprio:[["On","Shortens the shutter speed so no exposure is longer than the interval"],["Off","Disabled"]],
+aebkt:[["Frames/Step","How many frames and how far apart in exposure"],["1 Frame/Continuous","Shoot the series one press at a time or in one burst"],["Sequence","The order of the shots"]],
+filmbkt:[["Choose three film simulations","The camera saves one copy per film simulation from a single shot"]],
+focusbkt:[["Auto","The camera sets the focus steps"],["Manual","You set the steps"]],
+photometry:[["Multi","Analyses the whole scene. Best for most situations"],["Center Weighted","Gives most weight to the middle of the frame"],["Spot","Measures a small area, about 2 percent of the frame"],["Average","Averages the entire frame"]],
+shuttertype:[["Mechanical","The physical shutter. Top speed from 1/2000 at f/2 to 1/4000 at f/4.5"],["Electronic","Silent. ISO 125 to 12800, no flash, possible distortion and banding"],["Mechanical + Electronic","The camera picks one for each shot"]],
+flicker:[["All Frames","Applied to every frame and slows the burst rate"],["First Frame","Measured once and applied to all frames"],["Off","No reduction. Forced Off with the electronic shutter"]],
+flickerless:[["On","Fine tunes the shutter speed to reduce LED flicker. Works in S and M modes only"],["Off","Disabled"]],
+ismode:[["Continuous","Stabilisation always on"],["Shooting Only","Active on half-press in C focus mode or during release"],["Off","Stabilisation disabled"]],
+isoauto:[["Auto 1, 2 and 3","Three presets"],["Base sensitivity","The lowest ISO the camera uses"],["Maximum sensitivity","The highest ISO the camera may use"],["Minimum shutter speed","The slowest time the camera accepts before it raises ISO"]],
+convlens:[["Wide","A wide conversion lens is attached"],["Tele","A tele conversion lens is attached"],["Off","No conversion lens"]],
+digitele:[["Off","Normal 35 mm equivalent view"],["50 mm","1.4 times zoom. The large size becomes the medium size"],["70 mm","2 times zoom. Large and medium sizes become the small size"]],
+nd:[["On","Cuts exposure by 4 EV for slower shutter speeds or wider apertures in bright light"],["Off","Disabled"]],
+
+/* flash */
+redeye:[["Flash","Flash red-eye reduction only. Works only in TTL flash mode"],["Off","Both flash and digital red-eye removal are off"]],
+ttllock:[["Lock With Last Flash","Locks flash power at the value metered for the last photo"],["Lock With Metering Flash","The camera fires pre-flashes and locks the metered value"]],
+led:[["Catchlight","The LED video light gives a sparkle in the eyes"],["AF Assist","The LED helps focusing"],["AF Assist + Catchlight","Both"],["Off","The LED has no role"]],
+commander:[["Gr A, Gr B, Gr C","The group the camera controls when it triggers wireless remote flashes"],["Off","Commander function disabled"]],
+ch:[["CH1 to CH4","The channel used between commander and remote flashes"]],
+builtinflash:[["On","The camera's flash is enabled"],["Off","Disabled. Use when an external flash is on the hot shoe"]],
+
+/* movie menu items seen in photo menus */
+audio:[["Internal and External Mic Level","Auto, Manual with 25 levels, or Off"],["Mic Jack Setting","Mic for a microphone or Line for a line-level device"],["Mic Level Limiter","On or Off. Reduces distortion from loud input"],["Wind Filter","On or Off. Reduces wind noise"],["Low Cut Filter","On or Off. Reduces low frequency noise"],["Headphones Volume","0 mutes. 1 to 10 sets the volume"]],
+
+/* set-up */
+format:[["OK","Erases everything on the card, including protected pictures"],["Cancel","Exits without formatting"]],
+area:[["Time zone map","Pick your location"],["Daylight Savings On","Adds the summer time hour"],["Daylight Savings Off","Standard time"]],
+timediff:[["Local","Shows the time of the zone you choose, for travel"],["Home","Shows your home time"]],
+sensor:[["OK","Cleans now"],["When Switched On","Cleans every time you switch on"],["When Switched Off","Cleans on switch off, but not if the camera turns off in playback"]],
+soundflash:[["On","Normal sounds, flash and lamps"],["Off","Disables the speaker, flash, focus lamp and self-timer lamp"]],
+reset:[["Still Menu Reset","Resets photo menus, keeps custom white balance and custom banks"],["Movie Menu Reset","Resets movie menus, keeps custom white balance and custom banks"],["Set-Up Reset","Resets set-up menus, keeps date, area, time difference and copyright info"],["Initialize","Resets all settings except custom white balance"]],
+afbeep:[["High","Loudest beep"],["Medium","Medium beep"],["Low","Quiet beep"],["Mute","No beep"]],
+timerbeep:[["High","Loudest beep"],["Medium","Medium beep"],["Low","Quiet beep"],["Mute","No beep"]],
+opvol:[["High, Medium, Low","Volume of control sounds"],["Mute","No sounds when you use controls"]],
+recvol:[["High, Medium, Low","Volume of the movie start and stop sound"],["Mute","Silent"]],
+mechvol:[["High, Medium, Low","Volume of the mechanical shutter sound"],["Mute","No artificial sound"]],
+mechsound:[["Sound 1, 2 or 3","Three different shutter sounds"]],
+esvol:[["High, Medium, Low","Volume of the artificial electronic shutter sound"],["Mute","Fully silent"]],
+essound:[["Sound 1, 2 or 3","Three different shutter sounds"]],
+playvol:[["0 to 10","Movie playback volume. 0 is silent and 10 is loudest"]],
+brightframe:[["On","The bright frame stays in its new position after a half-press"],["Off","The frame returns to its normal position"]],
+evfbright:[["Auto","Adjusts as the light changes"],["Manual −7 to +5","Fixed brightness you choose"]],
+evfcolor:[["−5 to +5","Saturation of the viewfinder only. Does not affect the photo"]],
+lcdbright:[["−5 to +5","Brightness of the back screen"]],
+lcdcolor:[["−5 to +5","Saturation of the back screen only"]],
+imgdisp:[["Continuous","Shows the photo until you press MENU/OK or half-press"],["1.5 sec","Shows for 1.5 seconds"],["0.5 sec","Shows for half a second"],["Off","No review after shooting"]],
+autorot:[["On","Indicators turn with the camera"],["Off","Indicators stay fixed"]],
+previewexp:[["Preview Exp./WB","Screen shows the brightness and white balance of the result"],["Preview WB","Shows white balance only. For daylight flash"],["Off","Shows neither. For flash with a modelling lamp"]],
+naturallv:[["On","Hides film simulation and white balance effects on the screen. Black and white still shows"],["Off","The screen previews film simulation and white balance"]],
+flogassist:[["On","Shows a corrected preview of F-Log movies"],["Off","Disabled"]],
+grid:[["Grid 9","Rule of thirds grid"],["Grid 24","A grid of six by four"],["HD Framing","Lines marking the HD crop"]],
+autorotpb:[["On","Portrait photos show upright in playback"],["Off","They stay sideways"]],
+focusunits:[["Meters","Distance scale in metres"],["Feet","Distance scale in feet"]],
+ovfdisp:[["Full Screen","Photos fill the viewfinder"],["Small Window","Photos show in the small electronic rangefinder window"]],
+largeevf:[["On","Large indicators in the viewfinder, with some icons hidden"],["Off","Normal indicators"]],
+largelcd:[["On","Large indicators on the back screen, with some icons hidden"],["Off","Normal indicators"]],
+largedisp:[["Expo. Disp.","Items along the bottom of the display"],["Scale On","Shows the exposure indicator"],["L1 to L4 and R1 to R4","Up to four large icons on each side"]],
+infocontrast:[["High Contrast","Stronger contrast"],["Standard","Normal"],["Low Contrast","Softer contrast"],["Dark Ambient Lighting","Tuned for dim places"]],
+locationinfo:[["On","Shows location data downloaded from a smartphone"],["Off","Hidden"]],
+qbg:[["Transparent","You see the scene behind the menu"],["Black","A solid black background"]],
+
+/* button and dial */
+focuslever:[["Push: Off","No action"],["Push: Edit Focus Area","Choose the focus area size"],["Push: Zoom","Zooms in on the focus area"],["Push: Reset to Center","Returns the focus area to the centre"],["Tilt: Off","No action"],["Tilt: Direct AF Point Selection","Moves the focus area while shooting"],["Tilt: Edit Focus Area","Shows a focus area display to pick from"]],
+cmddial:[["Front dial 1","Shutter speed (program shift) or aperture"],["Front dial 2 and 3","Shutter speed, aperture, exposure compensation, ISO or none"],["Rear dial","Shutter speed, aperture, exposure compensation, ISO or none"]],
+ssop:[["On","Command dials fine tune the shutter speed"],["Off","Fine tuning disabled"]],
+cmddir:[["Right or left","Set separately for each dial. Choose which turn raises the value"]],
+shutterAF:[["AF-S On","Half-press focuses and locks"],["AF-S Off","Half-press does not focus"],["AF-C On","Focuses while half-pressed"],["AF-C Off","Half-press does not focus"]],
+shutterAE:[["On","Exposure locks on half-press"],["Off","The camera adjusts exposure before each burst shot"]],
+nocard:[["On","The shutter works without a card, for testing"],["Off","The shutter is disabled without a card, so no photo is lost"]],
+focusring:[["CW","Turning clockwise increases the focus distance"],["CCW","Turning counterclockwise increases it"]],
+focusringop:[["Nonlinear","Focus changes at the same rate the ring turns"],["Linear","Focus changes in proportion to the ring rotation regardless of speed"]],
+controlring:[["Standard","Function depends on the shooting mode"],["White Balance","The ring changes white balance"],["Film Simulation","The ring changes film simulation"],["Digital Tele-Conv.","The ring steps through 35, 50 and 70 mm views"],["Off","No function"]],
+aelock:[["AE&AF On When Pressing","Locks while you hold the button"],["AE&AF On/Off Switch","Press once to lock and again to unlock"]],
+awblock:[["AWB On When Pressing","Locks Auto white balance while held"],["AWB On/Off Switch","Press once to lock, again to unlock"]],
+aperturea:[["Auto","The camera picks the aperture"],["Command","You set the aperture with the front command dial"]],
+fn1:[["Smartphone Transfer Order","Marks the current photo to send to your phone"],["Select & Smartphone Transfer Order","Lets you choose pictures to send"],["Frame.io Transfer Order","Marks the photo for Frame.io upload"]],
+touch:[["Touch Screen On or Off","Enables touch while shooting"],["Double Tap On or Off","Double tap zooms in during shooting"],["Touch Function On or Off","Touch gestures"],["Playback Touch Screen On or Off","Touch during playback"],["EVF/OVF Touch Screen Area","All, Right half, Top right quarter, Bottom right quarter, Left half, Top left quarter, Bottom left quarter or Off"]],
+lock:[["Unlock","Clears lock options"],["All Function","Locks every control in the Function Selection list"],["Selected Function","Locks only the controls you picked"]],
+
+/* power */
+autooff:[["5 min, 2 min, 1 min, 30 sec, 15 sec","The camera turns off after that idle time. Shorter saves battery"],["Off","The camera never turns itself off"]],
+performance:[["Boost","Faster focus and viewfinder but faster battery drain"],["Normal","Standard focus, viewfinder and battery life"],["Economy","Limited focus and viewfinder performance for longer battery life"]],
+evfboost:[["Low Light Priority","Brightens the display. Fast motion may ghost"],["Resolution Priority","Sharper display detail"],["EVF Frame Rate Priority (100P)","Smoother viewfinder motion"]],
+offtemp:[["Standard","Camera shuts down at the standard heat limit"],["High","Allows shooting at higher temperatures. Avoid long skin contact because it can cause low temperature burns"]],
+
+/* save data */
+frameno:[["Continuous","Numbering continues from the last file number"],["Renew","Numbering restarts at 0001 after formatting or a new card"]],
+filename:[["sRGB","A four letter prefix, default DSCF"],["Adobe RGB","An underscore and a three letter prefix"]],
+folder:[["Select Folder","Pick an existing folder"],["Create Folder","Make a new folder used from the next picture"]],
+copyright:[["Display Copyright Info","Shows what is stored"],["Enter Author's Info","Type the photographer's name"],["Enter Copyright Info","Type the copyright holder's name"],["Delete Copyright Info","Removes it for new pictures only"]],
+geotag:[["On","Adds location from your phone to each photo"],["Off","No location added"]],
+
+/* network */
+bluetooth:[["Pairing Registration","Pair with the Fujifilm app on a phone"],["Bluetooth On/Off","On connects automatically to paired devices"],["Auto Image Transfer Order","On uploads photos as you take them"],["Smartphone Location Sync","On keeps downloading location data while the app runs"],["Connect While Power Off","On keeps the connection when the camera is off"],["Image Transfer While Power Off","On keeps uploading while the camera is off"],["Resize Image for Smartphone","On compresses large uploads. Card files are not changed"],["Wireless Com. Frequency","2.4 GHz or 5 GHz, depending on region"]],
+airplane:[["On","Wireless LAN and Bluetooth are off"],["Off","They are available"]],
+network:[["Access Point: Simple Setup","Connect with simplified steps"],["Access Point: Manual Setup","Pick a network or type its name"],["IP Address: Auto","Assigned automatically"],["IP Address: Manual","You enter address, mask and gateway"]],
+frameio:[["Connect","Links to a Frame.io project over Wi-Fi"],["Disconnect","Ends the connection"],["Get Pairing Code","Shows a code to type on Frame.io"],["Select File Type","Choose which file types upload"]],
+connmode:[["USB Card Reader","Copy files to a computer"],["USB Webcam","Use the camera as a webcam"],["USB RAW Conv./Backup Restore","Convert RAW files with the camera's processor or back up and restore settings"]],
+usbpower:[["Auto","Switches between power and data automatically"],["Power Supply On/Comm Off","Takes power and disables data"],["Power Supply Off/Comm On","Data only, no power drawn"]],
+resetnet:[["Reset","Restores all network and USB settings to defaults"]]
+};
+/* notes shown under an options list */
+const OPTNOTE = {
+  afmode:"The X100VI manual page for this item does not list the options. These names come from the same menu on closely related Fujifilm cameras.",
+  photometry:"Only applies when both Face/Eye Detection and Subject Detection are Off.",
+  isoauto:"Each preset stores its own three values.",
+  digitele:"The picture gets fewer megapixels. RAW files cannot be magnified.",
+  numpoints:"Applies in manual focus or when AF Mode is Single Point.",
+  drp:"Anything other than Off overrides your Tone Curve and Dynamic Range."
+};
+
+/* ===== SECTION app.js ===== */
 /* ---------- helpers ---------- */
 const LS = {
   get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
@@ -388,25 +1054,57 @@ const sg = n => n > 0 ? "+" + n : n < 0 ? MINUS + Math.abs(n) : "0";
 const has = (a, k) => a.indexOf(k) >= 0;
 const lab = (list, k) => { const f = list.find(x => x[0] === k); return f ? f[1] : k; };
 
-const LIGHT = [["sun","Sunny"],["cloud","Cloudy"],["shade","Shade"],["golden","Golden hour"],["inBright","Indoors bright"],["inDim","Indoors dim"],["night","Night"]];
-const SCENE = [["street","Street"],["people","People"],["kids","Kids or pets"],["land","Landscape"],["beach","Beach"],["snow","Snow"],["detail","Close-up"]];
-const MOVE = [["still","Still"],["slow","Walking pace"],["fast","Fast action"]];
-const GOALS = [["blurBg","Blurry background"],["allSharp","Everything sharp"],["freeze","Freeze motion"],["blurMotion","Silky motion blur"],["silent","Silent"]];
-const EXTRAS = [["backlit","Sun behind subject"],["tripod","On a tripod"],["contrast","Very bright and dark parts"]];
-
-const QUICK = [
-  {n:"Sunny street", light:"sun", scene:"street", move:"slow", goals:[], extras:[]},
-  {n:"Cloudy day", light:"cloud", scene:"street", move:"slow", goals:[], extras:[]},
-  {n:"Indoors bright", light:"inBright", scene:"people", move:"still", goals:["blurBg"], extras:[]},
-  {n:"Indoors dim", light:"inDim", scene:"people", move:"still", goals:[], extras:[]},
-  {n:"Skiing", light:"sun", scene:"snow", move:"fast", goals:["freeze"], extras:["contrast"]},
-  {n:"Mountains", light:"sun", scene:"land", move:"still", goals:["allSharp"], extras:[]},
-  {n:"Beach", light:"sun", scene:"beach", move:"slow", goals:[], extras:[]},
-  {n:"Night city", light:"night", scene:"street", move:"slow", goals:[], extras:[]},
-  {n:"Portrait outside", light:"cloud", scene:"people", move:"still", goals:["blurBg"], extras:[]},
-  {n:"Kids or pets", light:"sun", scene:"kids", move:"fast", goals:["freeze"], extras:[]},
-  {n:"Waterfall", light:"cloud", scene:"land", move:"still", goals:["blurMotion"], extras:["tripod"]}
+/* Plan questions. Each question has options that exclude each other and together cover every case. [value, label, example] */
+const Q = [
+  {sec:"Light", key:"bright", title:"How bright is it?", hint:"Pick one", opts:[
+    ["very","Very bright","Direct sun, snow or a beach at midday"],
+    ["bright","Bright","Overcast sky, open shade, golden hour"],
+    ["medium","Medium","A bright room, beside a window, dusk"],
+    ["dim","Dim","A dim room, a restaurant, late dusk"],
+    ["dark","Dark","Night with only street lights"]]},
+  {sec:"Light", key:"tint", title:"Colour of the light", hint:"Pick one", opts:[
+    ["neutral","Neutral","Normal daylight"],
+    ["warm","Warm","Golden hour, bulbs, candles"],
+    ["cool","Cool","Shade, blue hour, heavy cloud"]]},
+  {sec:"Light", key:"dir", title:"Where is the light?", hint:"Pick one", opts:[
+    ["front","Front or side","It falls on the side of your subject that faces you"],
+    ["back","Behind the subject","The sun or a window is behind them"]]},
+  {sec:"Light", key:"contrast", title:"Contrast in the scene", hint:"Pick one", opts:[
+    ["normal","Normal","Light and shadow are fairly even"],
+    ["high","High","Very bright and very dark parts in the same photo"]]},
+  {sec:"Scene", key:"subj", title:"Main subject", hint:"Pick one", opts:[
+    ["people","People","Portraits, groups, people in the street"],
+    ["animals","Animals","Pets, wildlife, birds"],
+    ["scenery","Scenery","Landscapes, cityscapes, buildings"],
+    ["vehicles","Vehicles","Cars, motorbikes, planes, trains"],
+    ["closeup","Close-up","Food, objects, details"]]},
+  {sec:"Scene", key:"move", title:"How fast does the subject move?", hint:"Pick one", opts:[
+    ["still","Still","Posed or standing still"],
+    ["slow","Walking pace","Strolling, gentle movement"],
+    ["fast","Fast","Running, sport, children at play"]]},
+  {sec:"Scene", key:"surf", title:"Surroundings", hint:"Pick one", opts:[
+    ["ordinary","Ordinary","No large bright surface"],
+    ["snow","Snow","Snow fills much of the frame"],
+    ["sand","Sand or water","A beach, a lake or the sea"]]},
+  {sec:"Your choices", key:"support", title:"Camera support", hint:"Pick one", opts:[
+    ["hand","Handheld","In your hands"],
+    ["tripod","Steady","A tripod, a wall or a bag"]]},
+  {sec:"Your choices", key:"bg", title:"Background", hint:"Pick one", opts:[
+    ["auto","No preference","Let the scene decide"],
+    ["blur","Blurry","Subject stands out from the background"],
+    ["sharp","Everything sharp","Near and far both in focus"]]},
+  {sec:"Your choices", key:"motion", title:"Motion in the photo", hint:"Pick one", opts:[
+    ["auto","Natural","No special effect"],
+    ["freeze","Freeze it","Stop all movement"],
+    ["blur","Blur it","Silky water, light trails, camera on a tripod"],
+    ["pan","Pan with it","Follow a moving subject so it stays sharp and the background streaks"]]},
+  {sec:"Your choices", key:"sound", title:"Sound", hint:"Pick one", opts:[
+    ["normal","Normal","Sounds and flash allowed"],
+    ["silent","Silent","A church, a ceremony, a sleeping baby"]]}
 ];
+const DEFAULTS = {bright:"very", tint:"neutral", dir:"front", contrast:"normal", subj:"people", move:"slow", surf:"ordinary", support:"hand", bg:"auto", motion:"auto", sound:"normal"};
+const qOpts = k => Q.find(q => q.key === k).opts;
+const qLabel = (k, v) => { const o = qOpts(k).find(x => x[0] === v); return o ? o[1] : v; };
 
 /* exposure compensation in thirds */
 function fmtEC(t) {
@@ -420,32 +1118,42 @@ function fmtEC(t) {
 
 /* ---------- the logic: conditions in, steps out ---------- */
 function compute(s, r) {
-  const L = s.light, sc = s.scene, mv = s.move, g = s.goals, ex = s.extras;
-  const blurBg = has(g, "blurBg"), allSharp = has(g, "allSharp"), freeze = has(g, "freeze"),
-        blurMotion = has(g, "blurMotion"), silent = has(g, "silent");
-  const backlit = has(ex, "backlit"), tripod = has(ex, "tripod"), contrast = has(ex, "contrast");
-  const day = ["sun","cloud","shade","golden"].indexOf(L) >= 0;
-  const indoor = L === "inBright" || L === "inDim";
-  const dark = L === "inDim" || L === "night";
+  const B = s.bright, tint = s.tint, back = s.dir === "back", hiContrast = s.contrast === "high";
+  const subj = s.subj, mv = s.move, surf = s.surf, tripod = s.support === "tripod";
+  const blurBg = s.bg === "blur", allSharp = s.bg === "sharp";
+  const freeze = s.motion === "freeze", blurMotion = s.motion === "blur", pan = s.motion === "pan", silent = s.sound === "silent";
+  const day = B === "very" || B === "bright";
+  const indoorish = B === "medium" || B === "dim" || B === "dark";
+  const dark = B === "dim" || B === "dark";
   const slow = blurMotion;
-  const fast = !slow && (mv === "fast" || (freeze && mv !== "still"));
+  const fast = !slow && !pan && (mv === "fast" || (freeze && mv !== "still"));
   const isVintage = r.id === "vintage";
+  const people = subj === "people", animals = subj === "animals", vehicles = subj === "vehicles";
+  const tracked = animals || vehicles;
 
   /* aperture for A mode */
   let apv;
   if (dark) apv = allSharp ? (tripod ? "f/8" : "f/4") : "f/2";
   else if (blurBg) apv = "f/2";
-  else if (allSharp) apv = (sc === "land" || sc === "beach" || sc === "snow") ? "f/8" : "f/5.6";
-  else apv = {people:"f/2.8", kids:"f/4", detail:"f/2.8", land:"f/8", beach:"f/8", snow:"f/5.6", street:"f/5.6"}[sc];
+  else if (allSharp) apv = (subj === "scenery" || surf !== "ordinary") ? "f/8" : "f/5.6";
+  else if (subj === "scenery") apv = "f/8";
+  else if (surf !== "ordinary") apv = "f/5.6";
+  else if (animals) apv = "f/4";
+  else if (vehicles) apv = "f/5.6";
+  else if (people) apv = mv === "still" ? "f/2.8" : "f/4";
+  else apv = "f/2.8";
 
   /* shutter */
   let shutter = "A", mode = "A";
   if (slow) {
     mode = "S";
-    shutter = {sun:"1/8", cloud:"1/4", shade:"1/2", golden:"1/2", inBright:"1 sec", inDim:"2 sec", night:"2 sec"}[L];
+    shutter = {very:"1/15", bright:"1/8", medium:"1 sec", dim:"2 sec", dark:"2 sec"}[B];
+  } else if (pan) {
+    mode = "S";
+    shutter = mv === "fast" ? "1/125" : "1/60";
   } else if (fast) {
     mode = "S";
-    shutter = L === "sun" ? "1/1000" : (L === "cloud" || L === "shade" || L === "golden") ? "1/500" : "1/250";
+    shutter = B === "very" ? "1/1000" : B === "bright" ? "1/500" : "1/250";
   }
   const apertureRing = mode === "S" ? "A" : apv;
 
@@ -459,56 +1167,64 @@ function compute(s, r) {
   const presetTxt = {1:"base 125, max 6400, min shutter 1/125", 2:"base 125, max 3200, min shutter 1/60", 3:"base 125, max 12800, min shutter 1/250"};
 
   /* ND filter */
-  const ndOn = (slow && day) || (L === "sun" && !fast && (blurBg || apv === "f/2"));
+  const ndOn = (slow && (day || B === "medium")) || (pan && B === "very") || (B === "very" && !fast && !pan && (blurBg || apv === "f/2"));
 
   /* exposure compensation */
   let ec = 0;
-  if (sc === "snow") ec = 3;
-  else if (sc === "beach" && (L === "sun" || L === "cloud")) ec = 2;
-  if (backlit) ec = Math.max(ec, 2);
-  if (L === "night") ec = -2;
+  if (surf === "snow") ec = 3;
+  else if (surf === "sand" && day) ec = 2;
+  if (back) ec = Math.max(ec, 2);
+  if (B === "dark") ec = -2;
   let ecTxt = fmtEC(ec);
   if (ec === 0 && isVintage) ecTxt = "0 to " + MINUS + "1/3";
 
   /* focus */
-  const focusC = fast || (sc === "kids" && mv !== "still") || (freeze && mv !== "still");
-  const afMode = sc === "kids" ? "Wide/Tracking" : fast ? "Zone" : "Single Point";
-  const afcSet = sc === "kids" ? "Set 5 (Erratic)" : sc === "snow" ? "Set 3 (Accelerating/Decelerating)" : "Set 1 (Multi Purpose)";
-  const face = (sc === "people" || sc === "kids" || sc === "street") && !fast;
-  const photometry = face ? "Greyed out while face detection is On" : (backlit ? "Spot" : "Multi");
+  const focusC = fast || pan || (tracked && mv !== "still") || (freeze && mv !== "still");
+  const moving = fast || pan || (tracked && mv !== "still");
+  const afMode = tracked ? (moving ? "Wide/Tracking" : "Single Point") : moving ? (people ? "Wide/Tracking" : "Zone") : "Single Point";
+  const afcSet = animals ? "Set 5 (Erratic)" : vehicles ? "Set 3 (Accelerating/Decelerating)" : "Set 1 (Multi Purpose)";
+  const face = people;
+  const subjDet = tracked;
+  const photometry = (face || subjDet) ? "Greyed out while face or subject detection is On" : (back ? "Spot" : "Multi");
 
   /* look adjustments on top of the recipe */
   let wbR = r.wbR, wbB = r.wbB;
   if (isVintage) {
-    if (sc === "snow") { wbR = 1; wbB = 0; }
-    else if (L === "golden" || indoor || L === "night") { wbR = 1; wbB = -1; }
-    else if (sc === "people") { wbR = 2; wbB = -1; }
+    if (surf === "snow") { wbR = 1; wbB = 0; }
+    else if (tint === "warm" || indoorish) { wbR = 1; wbB = -1; }
+    else if (tint === "cool") { wbR = Math.min(9, r.wbR + 1); wbB = r.wbB - 1; }
+    else if (people) { wbR = 2; wbB = -1; }
   }
   const wbChanged = (wbR !== r.wbR || wbB !== r.wbB);
   const wbVal = r.wb + " (R " + sg(wbR) + ", B " + sg(wbB) + ")";
-  const drWanted = (contrast || sc === "snow" || (sc === "beach" && L === "sun") || (backlit && day));
+  const drWanted = (hiContrast || surf === "snow" || (surf === "sand" && B === "very") || (back && day));
   const dr200 = drWanted && r.drp === "Off";
   const nrChange = isVintage && dark;
 
   /* warnings and tips */
   const warns = [], tips = [];
-  if (blurBg && allSharp) warns.push("Blurry background and everything sharp work against each other. I followed Blurry background. Remove one of them.");
-  if (freeze && blurMotion) warns.push("Freeze motion and silky motion blur are opposites. I followed Silky motion blur. Remove one of them.");
+  if (pan && mv === "still") warns.push("Panning needs a moving subject. Set the movement question above to Walking pace or Fast.");
   if (slow && !tripod) warns.push("A shutter speed this slow blurs everything if the camera moves. Put the camera on a tripod, a wall or a bag, and turn on the 2 second self-timer.");
   if (ndOn) warns.push("The ND filter is On. It darkens the picture by four stops. Turn it Off when you move indoors or into shade, or your photos come out far too dark.");
   if (dark && fast) warns.push("Fast shutter in the dark pushes ISO very high, so expect visible noise. A bit of noise is better than a blurry subject.");
   if (silent && fast) warns.push("The electronic shutter can bend fast subjects such as a passing bike or a swinging club. For fast action use the normal shutter if you can.");
   if (silent) warns.push("The electronic shutter is silent but cannot be used with flash, and ISO is limited to 125 to 12800.");
   if (slow && dark) tips.push("In the dark, the camera picks the aperture so the exposure is right. If the aperture number blinks red, change the shutter time by one step.");
-  if (slow && day) tips.push("With the ND filter On the camera picks the aperture for you. If the aperture number blinks red, change the shutter time by one step.");
-  if (sc === "snow") tips.push("Snow fools the camera into making it grey. The plus exposure compensation brings the white back. Check the first photo and lower it if the snow has no texture.");
-  if (sc === "beach") tips.push("Bright sand and water do the same thing as snow. The plus compensation keeps them bright.");
-  if (backlit) tips.push("With the sun behind your subject the camera exposes for the bright background and the face goes dark. The plus compensation fixes most of it.");
+  if (slow && (day || B === "medium")) tips.push("With the ND filter On the camera picks the aperture for you. If the aperture number blinks red, change the shutter time by one step.");
+  if (slow && B === "very") tips.push("In full sun the built-in ND filter only allows about 1/15 second even at the smallest aperture, which is f/16. For really silky water find shade or shoot early or late. A screw-on ND filter on the AR-X100 adapter ring also works.");
+  if (surf === "snow") tips.push("Snow fools the camera into making it grey. The plus exposure compensation brings the white back. Check the first photo and lower it if the snow has no texture.");
+  if (surf === "sand") tips.push("Bright sand and water do the same thing as snow. The plus compensation keeps them bright.");
+  if (back) tips.push("With the light behind your subject the camera exposes for the bright background and the face goes dark. The plus compensation fixes most of it.");
   if (dr200) tips.push("Dynamic Range 200% needs ISO 250 or higher, so the camera will not use ISO 125 with it on. That is normal.");
-  if (L === "night" && !tripod) tips.push("Handheld at night, press your elbows into your body and breathe out before you press the shutter. Leave IS Mode on Continuous.");
-  if (tripod) tips.push("On a tripod, turn IS Mode Off and use the 2 second self-timer so pressing the button does not shake the camera.");
+  if (B === "dark" && !tripod) tips.push("Handheld at night, press your elbows into your body and breathe out before you press the shutter. Leave IS Mode on Continuous.");
+  if (tripod && !pan) tips.push("On a tripod, turn IS Mode Off and use the 2 second self-timer so pressing the button does not shake the camera.");
   if (isVintage && ec === 0) tips.push("For the vintage look a slightly dark exposure keeps the colours rich. Try 0 to " + MINUS + "1/3.");
-  if (L === "golden") tips.push("Golden hour light is already warm. Check that the vintage look does not push it too orange. If it does, lower the red shift by one.");
+  if (tint === "warm" && day) tips.push("Warm light is already orange. Check that the vintage look does not push it too far. If it does, lower the red shift by one.");
+  if (pan) tips.push("Start turning your body with the subject before you press and keep turning after the shutter closes. Stand still, turn at the hips and shoot a burst. Expect to throw many frames away. Start at " + shutter + " and go slower for more streaking or faster for a safer sharp subject.");
+  if (pan) tips.push("The manual does not describe how stabilisation behaves while panning. Try IS Mode on Continuous and on Shooting Only for a few passes each and keep the one that gives sharper subjects.");
+  if (vehicles && (mv === "fast" || pan)) tips.push("Cars on a track are often far away. Digital Tele-Conv. gives a 50 or 70 mm view. It keeps about 20 or 10 megapixels and does not work on RAW pictures. Shoot from corners or the pit lane when you can.");
+  if (vehicles) tips.push("Subject Detection picks one type at a time. Automobile suits cars. Choose Motorcycle and Bike, Airplane or Train if you shoot those.");
+  if (animals && mv === "still") tips.push("Animal detection also works on a still animal. Set the focus switch to C if it starts to move.");
 
   /* steps */
   const groups = [];
@@ -533,39 +1249,46 @@ function compute(s, r) {
     {id:"afmode", val: afMode, why: afMode === "Single Point" ? "You choose exactly where the camera focuses." : afMode === "Zone" ? "A zone is easier to keep on a fast subject than one small point." : "The camera follows a subject that moves unpredictably."},
     focusC ? {id:"afc", val: afcSet, why: "Tells the camera how to follow this kind of movement."} : null,
     {id:"face", val: face ? "On, Eye Auto" : "Off", why: face ? "The camera finds faces and eyes and focuses on them." : "Not needed here and it would grab faces instead of your subject."},
-    {id:"photometry", val: photometry, why: face ? "Photometry only works when Face/Eye Detection and Subject Detection are both Off. Leave it." : backlit ? "Spot reads only the centre, so the bright background does not fool it." : "Multi looks at the whole scene and suits most situations."}
+    tracked ? {id:"subject", val: animals ? "On, Animal" : "On, Automobile", why: animals ? "The camera finds dogs and cats and follows them. Use Bird for birds. Turning this On turns Face/Eye Detection Off." : "The camera finds cars and follows them. Turning this On turns Face/Eye Detection Off."} : null,
+    {id:"photometry", val: photometry, why: (face || subjDet) ? "Photometry only works when Face/Eye Detection and Subject Detection are both Off. Leave it." : back ? "Spot reads only the centre, so the bright background does not fool it." : "Multi looks at the whole scene and suits most situations."}
   ]);
 
   A("shoot", "Shooting and stability", [
-    {id:"nd", val: ndOn ? "On" : "Off", why: ndOn ? "Lets you use a slow shutter or wide aperture in bright light." : "Not needed. Leave it Off."},
+    {id:"nd", val: ndOn ? "On" : "Off", why: ndOn ? (slow ? "Cuts the light by four stops so a slow shutter does not overexpose the photo." : "Lets you use a wide aperture or a slower shutter in bright light.") : "Not needed. Leave it Off."},
     isoVal === "A" ? {id:"isoauto", val: "Auto " + preset + " (" + presetTxt[preset] + ")", why: "This preset matches how fast your subject moves and how much light there is."} : null,
-    {id:"ismode", val: tripod ? "Off" : "Continuous", why: tripod ? "Stabilisation can add tiny blur when the camera is already still." : "Stabilisation helps with shaky hands."},
-    {id:"shuttertype", val: silent ? "Electronic" : "Mechanical + Electronic", why: silent ? "No shutter sound at all." : "The camera picks the best one for each shot."},
-    tripod ? {id:"selftimer", val: "2 sec", why: "Waits for the shake from your finger to fade before the photo is taken."} : null
+    {id:"ismode", val: (tripod && !pan) ? "Off" : "Continuous", why: (tripod && !pan) ? "Stabilisation can add tiny blur when the camera is already still." : "Stabilisation helps with shaky hands."},
+    {id:"shuttertype", val: silent ? "Electronic" : (fast || pan) ? "Mechanical" : "Mechanical + Electronic", why: silent ? "No shutter sound at all." : (fast || pan) ? "The electronic shutter can make fast subjects look slanted. Mechanical bursts reach about 11 frames per second. The electronic shutter reaches about 20 but crops the view." : "The camera picks the best one for each shot."},
+    tripod && !pan ? {id:"selftimer", val: "2 sec", why: "Waits for the shake from your finger to fade before the photo is taken."} : null,
+    (fast || pan) ? {id:"drive", val: "CH (high speed burst)", why: "A burst gives you several frames to pick the sharpest from."} : null
   ]);
 
   const extras = [];
   if (silent) extras.push({id:"soundflash", val: "Off", why: "Turns off the beeps, the focus lamp and the flash so nothing makes noise or light."});
-  if (backlit && sc === "people" && !silent) extras.push({id:"builtinflash", val: "On", why: "Adds a gentle flash that lights the face against the bright background."});
+  if (back && people && !silent) extras.push({id:"builtinflash", val: "On", why: "Adds a gentle flash that lights the face against the bright background."});
   if (extras.length) A("extra", "Extras", extras);
 
   return {mode, shutter, apv, apertureRing, isoVal, preset, ndOn, ec, ecTxt, focusC, afMode, face, photometry, wbR, wbB, dr200, warns, tips, groups,
     tiles: [["Mode", mode], ["Aperture", mode === "S" ? "A" : apv], ["Shutter", shutter], ["ISO", isoVal === "A" ? "A" : isoVal], ["Comp", ecTxt.replace(" to ", "/")], ["ND", ndOn ? "On" : "Off"]]};
 }
 
+/* attach options to settings */
+Object.keys(OPTS).forEach(k => { if (SET[k]) SET[k].opts = OPTS[k]; else console.error("opts for unknown id " + k); });
+Object.keys(OPTNOTE).forEach(k => { if (SET[k]) SET[k].optnote = OPTNOTE[k]; });
+
 /* ---------- state ---------- */
-let S = LS.get("x100vi-state-v2", null) || {};
-S = Object.assign({tab:"plan", light:"sun", scene:"street", move:"slow", goals:[], extras:[], look:"vintage", more:"basics"}, S);
-S.goals = Array.isArray(S.goals) ? S.goals : [];
-S.extras = Array.isArray(S.extras) ? S.extras : [];
+let S = LS.get("x100vi-state-v3", null) || {};
+S = Object.assign({tab:"plan", look:"vintage", more:"basics"}, DEFAULTS, S);
+Q.forEach(q => { if (!qOpts(q.key).some(o => o[0] === S[q.key])) S[q.key] = DEFAULTS[q.key]; });
+if (["plan","course","recipes","ref","fix","more"].indexOf(S.tab) < 0) S.tab = "plan";
 let userRecipes = LS.get("x100vi-recipes-v1", []);
 if (!Array.isArray(userRecipes)) userRecipes = [];
+userRecipes.forEach(r => { if (r.wb === "Auto White Priority") r.wb = "White Priority"; if (r.wb === "Auto Ambience Priority") r.wb = "Ambience Priority"; });
 let CHECKS = LS.get("x100vi-checks-v1", {sig:"", done:[], setup:[]});
 if (!CHECKS || typeof CHECKS !== "object") CHECKS = {sig:"", done:[], setup:[]};
 CHECKS.done = CHECKS.done || []; CHECKS.setup = CHECKS.setup || [];
-let ui = {editing:null, q:"", openRecipe:null, confirmDel:null, exportText:null, importOpen:false, importMsg:""};
+let ui = {rg:"", cq:"", lesson:null, ans:{}, cmsg:"", editing:null, q:"", openRecipe:null, confirmDel:null, exportText:null, importOpen:false, importMsg:""};
 
-const saveState = () => LS.set("x100vi-state-v2", S);
+const saveState = () => LS.set("x100vi-state-v3", S);
 const saveRecipes = () => LS.set("x100vi-recipes-v1", userRecipes);
 const saveChecks = () => LS.set("x100vi-checks-v1", CHECKS);
 const allRecipes = () => BUILTIN.concat(userRecipes);
@@ -573,9 +1296,10 @@ const getRecipe = id => allRecipes().find(r => r.id === id) || BUILTIN[0];
 
 /* ---------- small renderers ---------- */
 const CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="#F4F3EC" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
-const TABS = [["plan","Plan"],["recipes","Recipes"],["ref","Reference"],["fix","Fix it"],["more","More"]];
+const TABS = [["plan","Plan"],["course","Course"],["recipes","Recipes"],["ref","Reference"],["fix","Fix it"],["more","More"]];
 const ICONS = {
   plan:'<svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>',
+  course:'<svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4M9 15l2 2 4-4"/></svg>',
   recipes:'<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 5v14M17 5v14M3 9h4M3 15h4M17 9h4M17 15h4"/></svg>',
   ref:'<svg viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/></svg>',
   fix:'<svg viewBox="0 0 24 24"><path d="M14.5 6.5a4 4 0 0 0-5 5L4 17l3 3 5.5-5.5a4 4 0 0 0 5-5l-2.5 2.5-2.5-.5-.5-2.5z"/></svg>',
@@ -592,7 +1316,9 @@ function refItem(e, valText, open) {
     '<div class="kick">' + esc(pathOf(e)) + '</div><dl>' +
     '<dt>What it does</dt><dd>' + esc(e.what) + '</dd>' +
     '<dt>Practical example</dt><dd>' + esc(e.ex) + '</dd>' +
-    (valText != null && valText !== e.rec ? '<dt>General advice</dt><dd>' + esc(e.rec) + '</dd>' : '') +
+    (e.opts ? '<dt>Options and what they result in</dt><dd><ul class="ol">' + e.opts.map(o => '<li><b>' + esc(o[0]) + '</b> ' + esc(o[1]) + '</li>').join("") + '</ul>' + (e.optnote ? '<div class="onote">' + esc(e.optnote) + '</div>' : '') + '</dd>' : '') +
+    (!e.opts ? '<dt>Options</dt><dd>' + (e.g === "pb" ? 'Not verified for the X100VI. Open the item on the camera to see its choices.' : 'The manual lists no fixed choices for this item. It is an action, a display or a value you enter. Open it on the camera to see what it offers.') + '</dd>' : '') +
+    '<dt>' + (valText != null && valText !== e.rec ? 'General advice' : 'Recommended') + '</dt><dd>' + esc(e.rec) + '</dd>' +
     '</dl></div></details>';
 }
 
@@ -600,7 +1326,8 @@ function stepHTML(st, done) {
   const e = SET[st.id];
   return '<div class="step' + (done ? " done" : "") + '"><div class="top"><button class="tick" data-act="check" data-k="' + esc(st.key) + '" aria-label="Mark as done">' + CHECK + '</button>' +
     '<div style="flex:1;min-width:0"><div class="where">' + esc(pathOf(e)) + '</div><div class="nm">' + esc(e.name) + '</div><div class="vals"><span class="pill">' + esc(st.val) + '</span></div></div></div>' +
-    '<dl><dt>What it does</dt><dd>' + esc(e.what) + '</dd><dt>Practical example</dt><dd>' + esc(e.ex) + '</dd><dt>Why here</dt><dd>' + esc(st.why) + '</dd></dl></div>';
+    '<dl><dt>What it does</dt><dd>' + esc(e.what) + '</dd><dt>Practical example</dt><dd>' + esc(e.ex) + '</dd><dt>Why here</dt><dd>' + esc(st.why) + '</dd></dl>' +
+    (e.opts ? '<details class="inner"><summary><span class="t">All options</span></summary><div class="in"><ul class="ol">' + e.opts.map(o => '<li><b>' + esc(o[0]) + '</b> ' + esc(o[1]) + '</li>').join("") + '</ul></div></details>' : '') + '</div>';
 }
 
 /* recipe value rows, used in Plan and Recipes */
@@ -615,21 +1342,27 @@ function recipeRows(r) {
 const recipeRowsHTML = r => recipeRows(r).map(x => refItem(SET[x[0]], x[1])).join("");
 
 /* ---------- PLAN ---------- */
+function questionHTML(q) {
+  const cur = qOpts(q.key).find(o => o[0] === S[q.key]);
+  return '<div class="lab">' + esc(q.title) + '<small>' + esc(q.hint) + '</small></div>' +
+    chips(q.opts.map(o => [o[0], o[1]]), k => S[q.key] === k, "set", q.key) +
+    '<p class="opthint">' + esc(cur ? cur[2] : "") + '</p>';
+}
+
 function planHTML() {
   const r = getRecipe(S.look);
   const p = compute(S, r);
-  const sig = JSON.stringify([S.light, S.scene, S.move, S.goals, S.extras, r.id]);
+  const sig = JSON.stringify([Q.map(q => S[q.key]), r.id]);
   if (CHECKS.sig !== sig) { CHECKS.sig = sig; CHECKS.done = []; saveChecks(); }
-  const title = lab(LIGHT, S.light) + ", " + lab(SCENE, S.scene).toLowerCase();
-  let h = '<div class="lab">Start from a scene<small>Tap one</small></div><div class="scroller">' +
-    QUICK.map((q, i) => '<button class="scene" data-act="quick" data-v="' + i + '">' + esc(q.n) + '</button>').join("") + '</div>';
-  h += '<div class="lab">Light<small>Where are you?</small></div>' + chips(LIGHT, k => S.light === k, "set", "light");
-  h += '<div class="lab">Scene<small>What is in front of you?</small></div>' + chips(SCENE, k => S.scene === k, "set", "scene");
-  h += '<div class="lab">Movement<small>Subject speed</small></div>' + chips(MOVE, k => S.move === k, "set", "move");
-  h += '<div class="lab">Goals<small>Optional, pick any</small></div>' + chips(GOALS, k => has(S.goals, k), "toggle", "goals");
-  h += '<div class="lab">Extras<small>Optional, pick any</small></div>' + chips(EXTRAS, k => has(S.extras, k), "toggle", "extras");
-  h += '<div class="lab">Look<small>Your recipes</small></div>' + chips(allRecipes().map(x => [x.id, x.name]), k => S.look === k, "set", "look");
-  h += '<div class="row"><button class="btn solid block" data-act="jump">Show my settings</button></div>';
+  const title = qLabel("bright", S.bright) + ", " + qLabel("subj", S.subj).toLowerCase();
+  let h = '<p class="sub" style="margin-top:12px">Answer each question. The settings below update as you go.</p>';
+  let sec = "";
+  Q.forEach(q => {
+    if (q.sec !== sec) { sec = q.sec; h += '<h2 class="sec">' + esc(sec) + '</h2>'; }
+    h += questionHTML(q);
+  });
+  h += '<h2 class="sec">Colour look</h2><div class="lab">Recipe<small>From the Recipes tab</small></div>' + chips(allRecipes().map(x => [x.id, x.name]), k => S.look === k, "set", "look");
+  h += '<div class="row"><button class="btn solid block" data-act="jump">Show my settings</button><button class="btn block" data-act="reset">Clear my answers</button></div>';
 
   h += '<hr class="rule" id="result"><div class="kick">Your settings</div><div class="big">' + esc(title) + '</div>';
   h += '<div class="tiles">' + p.tiles.map(t => '<div class="tile"><small>' + esc(t[0]) + '</small><b>' + esc(t[1]) + '</b></div>').join("") + '</div>';
@@ -708,9 +1441,9 @@ function recipesHTML() {
   h += userRecipes.length ? userRecipes.map(recipeCard).join("") : '<p class="sub">Nothing yet. Tap New recipe, or duplicate a built-in one to start from it.</p>';
   h += '<div class="lab">Backup<small>Recipes live on this device</small></div>';
   h += '<p class="sub">Your recipes are stored in this browser only. Clearing website data erases them, so export now and then.</p>';
-  h += '<div class="row"><button class="btn" data-act="rexport">Export recipes</button><button class="btn" data-act="rimport">Import recipes</button></div>';
-  if (ui.exportText != null) h += '<div class="field"><label for="f-export">Copy this text and keep it somewhere safe</label><textarea id="f-export" readonly>' + esc(ui.exportText) + '</textarea></div>';
-  if (ui.importOpen) h += '<div class="field"><label for="f-import">Paste exported text here</label><textarea id="f-import" placeholder="Paste here"></textarea></div><div class="row"><button class="btn solid" data-act="rdoimport">Import</button></div>';
+  h += '<div class="row"><button class="btn" data-act="rexport">Back up all</button><button class="btn" data-act="rimport">Restore</button></div>';
+  if (ui.exportText != null) h += '<div class="field"><label for="f-export">Copy this text and keep it somewhere safe. It holds your recipes, course progress and setup ticks</label><textarea id="f-export" readonly>' + esc(ui.exportText) + '</textarea></div>';
+  if (ui.importOpen) h += '<div class="field"><label for="f-import">Paste your backup text here</label><textarea id="f-import" placeholder="Paste here"></textarea></div><div class="row"><button class="btn solid" data-act="rdoimport">Import</button></div>';
   if (ui.importMsg) h += '<div class="tip">' + esc(ui.importMsg) + '</div>';
   return h;
 }
@@ -740,17 +1473,19 @@ function refResults() {
   const q = ui.q.trim().toLowerCase();
   let count = 0, h = "";
   GROUPS.forEach(g => {
-    const items = RAW.filter(r => r[1] === g[0]).map(r => SET[r[0]]).filter(e => !q || (e.name + " " + e.what + " " + e.ex + " " + e.rec).toLowerCase().indexOf(q) >= 0);
+    if (ui.rg && ui.rg !== g[0]) return;
+    const items = RAW.filter(r => r[1] === g[0]).map(r => SET[r[0]]).filter(e => !q || (e.name + " " + e.what + " " + e.ex + " " + e.rec + " " + (e.opts ? e.opts.map(o => o[0] + " " + o[1]).join(" ") : "") + " " + (e.optnote || "")).toLowerCase().indexOf(q) >= 0);
     if (!items.length) return;
     count += items.length;
-    h += '<h2 class="sec">' + esc(g[1]) + '</h2>' + items.map(e => refItem(e, null, !!q && items.length <= 3)).join("");
+    h += '<h2 class="sec">' + esc(g[1]) + '</h2>' + (g[0] === "pb" ? '<div class="warn">I could not load the X100VI manual page for the Playback menu. These entries use the manuals of closely related Fujifilm cameras and have no options list.</div>' : '') + items.map(e => refItem(e, null, !!q && items.length <= 3)).join("");
   });
   if (!count) h = '<p class="sub">Nothing matches. Try another word, for example focus, flash or noise.</p>';
   return '<p class="sub">' + count + ' settings shown, in the same order as the camera menu.</p>' + h;
 }
 function refHTML() {
-  return '<div class="kick">Every setting</div><div class="big">Reference</div>' +
-    '<div class="search"><input type="text" id="q" placeholder="Search, for example grain or flash" value="' + esc(ui.q) + '" autocomplete="off" autocapitalize="off"></div><div id="refres">' + refResults() + '</div>';
+  return '<div class="kick">Settings database</div><div class="big">Reference</div>' +
+    '<div class="search"><input type="text" id="q" placeholder="Search a setting or an option, for example grain" value="' + esc(ui.q) + '" autocomplete="off" autocapitalize="off"></div>' +
+    '<div class="field"><label for="rg">Menu</label>' + sel("rg", [["", "All menus"]].concat(GROUPS.map(g => [g[0], g[1]])), ui.rg) + '</div><div id="refres">' + refResults() + '</div>';
 }
 
 /* ---------- FIX IT ---------- */
@@ -761,7 +1496,7 @@ const FIX = [
  ["A moving subject is blurry", "The camera is not following it, or the shutter is too slow to freeze it.", ["Switch the focus mode switch to C.", "Use a shutter time of 1/500 or faster.", "Set AF Mode to Zone or Wide/Tracking.", "Try an AF-C Custom Setting such as Set 2 or Set 5."]],
  ["The background is not blurry", "Several things control background blur and the aperture is only one.", ["Set the aperture ring to f/2.", "Get closer to your subject.", "Move the subject farther from the background.", "In bright sun, turn the ND Filter On so f/2 does not overexpose the picture."]],
  ["Photos are noisy or speckled", "Noise comes from high ISO in dim light.", ["Find more light, or use a wider aperture.", "Lower the max ISO in ISO Auto Setting.", "Raise High ISO NR for smoother, softer images. The vintage recipe uses a low value on purpose to keep grit.", "Remember that some grain is part of the vintage look."]],
- ["Colours look yellow or wrong", "White balance or your recipe shift is pulling the colour.", ["Lower the red shift of the recipe by one or two steps.", "Set White Balance to Auto White Priority for neutral colours.", "Check that Natural Live View is Off so the screen shows the real effect.", "Try the Natural and Clean recipe to compare."]],
+ ["Colours look yellow or wrong", "White balance or your recipe shift is pulling the colour.", ["Lower the red shift of the recipe by one or two steps.", "Set White Balance to White Priority for neutral colours.", "Check that Natural Live View is Off so the screen shows the real effect.", "Try the Natural and Clean recipe to compare."]],
  ["I cannot edit Photometry", "Photometry only works when both Face/Eye Detection and Subject Detection are Off.", ["Open AF/MF Setting page 2.", "Set Face/Eye Detection Setting to Off.", "Set Subject Detection Setting to Off.", "Photometry is now editable in Shooting Setting page 2."]],
  ["Dynamic Range is greyed out or changes by itself", "Dynamic Range has conditions.", ["200% needs ISO 250 to 12800. 400% needs ISO 500 or more.", "D Range Priority set to anything other than Off overrides Tone Curve and Dynamic Range. Set it to Off."]],
  ["I see no grain or film look", "The effects only apply to JPEG files.", ["Image Quality set to RAW only does not apply film simulation or grain to the file.", "Choose Fine, or Fine + RAW.", "Grain is subtle on a small screen. Zoom in to check it.", "Check that you selected the recipe bank, for example C1."]],
@@ -803,21 +1538,134 @@ function moreHTML() {
     h += '<div class="easy">Last step: go to the Recipes tab, open Warm Vintage Pop and enter its values in the camera. Then save them to bank C1 under Edit/Save Custom Setting.</div>';
   } else {
     h += '<div class="step" style="margin-top:14px"><div class="nm">Put it on your iPhone</div><dl><dt>Steps</dt><dd>1. Open the page address in Safari.<br>2. Tap the Share button.<br>3. Tap Add to Home Screen.<br>4. Tap Add.</dd></dl></div>' +
-      '<div class="step"><div class="nm">Publish it on GitHub Pages</div><dl><dt>Steps</dt><dd>1. Upload this file to your repository as index.html.<br>2. In the repository open Settings, then Pages.<br>3. Choose the main branch and the root folder, then save.<br>4. Open the address GitHub shows.</dd></dl></div>' +
-      '<div class="step"><div class="nm">Good to know</div><dl><dt>Connection</dt><dd>The first time you open it you need a connection, because the fonts are loaded from Google. Without them the app still works but uses your phone fonts.</dd><dt>Your recipes</dt><dd>Recipes and ticks are saved in your phone browser, not in the file. If you uninstall, clear website data or switch phones, they are lost. Use Export in the Recipes tab to back them up.</dd></dl></div>';
+      '<div class="step"><div class="nm">Publish it on GitHub Pages</div><dl><dt>Steps</dt><dd>1. Upload all five files to your repository in one go: index.html, sw.js, manifest.webmanifest, icon-180.png and icon-512.png. Select them together in the upload screen.<br>2. In the repository open Settings, then Pages.<br>3. Choose the main branch and the root folder, then save.<br>4. Open the address GitHub shows.</dd></dl></div>' +
+      '<div class="step"><div class="nm">Good to know</div><dl><dt>Offline</dt><dd>' + offlineText() + '</dd><dt>Your data</dt><dd>Recipes, course progress and ticks are saved in your phone browser, not in the file. The home screen app has its own storage, separate from Safari, so install it first and then add your data. If you uninstall, clear website data or switch phones, it is lost. Use Back up all in the Recipes tab and keep the text somewhere safe.</dd></dl></div>';
   }
+  return h;
+}
+
+
+/* ---------- COURSE ---------- */
+let CS = LS.get("x100vi-course-v1", {done:{}, override:""});
+if (!CS || typeof CS !== "object") CS = {done:{}, override:""};
+CS.done = CS.done || {};
+CS.shots = (CS.shots && typeof CS.shots === "object") ? CS.shots : {};
+const saveCourse = () => LS.set("x100vi-course-v1", CS);
+const dstr = d => { d = d || new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
+const dnum = s => { const p = s.split("-"); return Math.round(new Date(+p[0], +p[1] - 1, +p[2], 12).getTime() / 86400000); };
+function streak() {
+  const set = new Set(Object.keys(CS.done).map(k => dnum(CS.done[k].date)));
+  if (!set.size) return 0;
+  let t = dnum(dstr());
+  if (!set.has(t)) t -= 1;
+  let n = 0;
+  while (set.has(t)) { n++; t--; }
+  return n;
+}
+const doneCount = () => Object.keys(CS.done).length;
+function nextLesson() { for (let i = 1; i <= LESSONS.length; i++) if (!CS.done[i]) return i; return 0; }
+const doneToday = () => Object.keys(CS.done).some(k => CS.done[k].date === dstr());
+const unlocked = () => !doneToday() || CS.override === dstr();
+function avgScore() {
+  const ks = Object.keys(CS.done);
+  if (!ks.length) return null;
+  return Math.round(ks.reduce((n, k) => n + CS.done[k].score, 0) / (ks.length * 3) * 100);
+}
+
+function lessonHTML(n) {
+  const L = LESSONS[n - 1];
+  const answered = Object.keys(ui.ans).length;
+  let h = '<div class="row"><button class="btn small" data-act="cback">\u2190 All lessons</button></div>';
+  h += '<div class="kick">Day ' + n + ' of ' + LESSONS.length + ' \u00B7 ' + esc(L.m) + '</div><div class="big">' + esc(L.t) + '</div>';
+  h += '<p class="sub">Read, shoot, then quiz. About 10 minutes.</p>';
+  L.b.forEach((p, i) => { h += '<p class="lp">' + esc(p) + '</p>'; if (i === 0) h += diaFor(n); });
+  h += '<div class="easy"><div class="kick">On your X100VI</div>' + esc(L.c) + '</div>';
+  const took = !!CS.shots[n];
+  h += '<div class="shot"><div class="kick">Today\u2019s shot \u00B7 about 5 minutes</div><p class="lp">' + esc(SHOTS[n - 1]) + '</p><button class="btn small' + (took ? ' solid' : '') + '" data-act="shot" data-v="' + n + '" aria-pressed="' + took + '">' + (took ? 'Shot taken' : 'I took this shot') + '</button></div>';
+  h += '<div class="lab">Quick quiz<small>' + L.q.length + ' questions</small></div>';
+  let score = 0;
+  L.q.forEach((q, qi) => {
+    const a = ui.ans[qi];
+    h += '<div class="q"><div class="qt">' + (qi + 1) + '. ' + esc(q[0]) + '</div>';
+    q[1].forEach((o, oi) => {
+      let cls = "opt";
+      if (a !== undefined) { if (oi === q[2]) cls += " ok"; else if (oi === a) cls += " bad"; else cls += " dim"; }
+      h += '<button class="' + cls + '" data-act="ans" data-q="' + qi + '" data-v="' + oi + '"' + (a !== undefined ? " disabled" : "") + '>' + esc(o) + '</button>';
+    });
+    if (a !== undefined) {
+      if (a === q[2]) score++;
+      h += '<div class="' + (a === q[2] ? "tip" : "warn") + '"><b>' + (a === q[2] ? "Correct. " : "Not quite. ") + '</b>' + esc(q[3]) + '</div>';
+    }
+    h += '</div>';
+  });
+  if (answered === L.q.length) {
+    h += '<div class="kick" style="margin-top:14px">Your score</div><div class="big">' + score + ' of ' + L.q.length + '</div>';
+    if (!CS.done[n]) h += '<div class="row"><button class="btn solid block" data-act="cdone" data-v="' + n + '">Complete day ' + n + '</button></div>';
+    else h += '<div class="row"><span class="pill">Completed</span><button class="btn small" data-act="cretake">Retake quiz</button></div>';
+  } else if (CS.done[n]) {
+    h += '<p class="sub">Completed with ' + CS.done[n].score + ' of ' + L.q.length + '. Answer the questions again to refresh your memory.</p>';
+  }
+  return h;
+}
+
+function courseHTML() {
+  if (ui.lesson) return lessonHTML(ui.lesson);
+  const total = LESSONS.length, dc = doneCount(), nx = nextLesson(), av = avgScore();
+  let h = '<div class="kick">Photography 101</div><div class="big">30 day course</div>';
+  h += '<div class="bar"><i style="width:' + Math.round(dc / total * 100) + '%"></i></div>';
+  h += '<div class="row"><span class="pill">' + dc + ' of ' + total + ' done</span><span class="pill out">Streak ' + streak() + (streak() === 1 ? " day" : " days") + '</span>' + (av !== null ? '<span class="pill out">Quiz average ' + av + '%</span>' : '') + '<span class="pill out">Shots ' + Object.keys(CS.shots).length + ' of ' + total + '</span></div>';
+  if (ui.cmsg) h += '<div class="tip">' + esc(ui.cmsg) + '</div>';
+  if (!nx) {
+    h += '<div class="step"><div class="kick">Course complete</div><div class="nm">Well done</div><p class="sub">You finished all 30 lessons. Tap any lesson below to review it, and keep the Plan tab as your checklist in the field.</p></div>';
+  } else if (unlocked()) {
+    h += '<div class="step"><div class="kick">Today \u00B7 Day ' + nx + ' \u00B7 ' + esc(LESSONS[nx - 1].m) + '</div><div class="nm">' + esc(LESSONS[nx - 1].t) + '</div><p class="sub">About 10 minutes: a short read, one practice shot and a three question quiz.</p><div class="row"><button class="btn solid" data-act="cstart" data-v="' + nx + '">Start lesson</button></div></div>';
+  } else {
+    h += '<div class="step"><div class="kick">Done for today</div><div class="nm">Come back tomorrow</div><p class="sub">Day ' + nx + ' is ' + esc(LESSONS[nx - 1].t) + '. One lesson a day gives your memory time to settle, which beats cramming.</p><div class="row"><button class="btn small" data-act="cunlock">Unlock it now anyway</button></div></div>';
+  }
+  h += '<div class="lab">Syllabus<small>Search all 30 lessons</small></div>' +
+    '<div class="search"><input type="text" id="cq" placeholder="Search, for example aperture or night" value="' + esc(ui.cq) + '" autocomplete="off" autocapitalize="off"></div><div id="cres">' + syllabusHTML() + '</div>';
+  return h;
+}
+
+const lessonText = L => (L.t + " " + L.m + " " + L.b.join(" ") + " " + L.c + " " + L.q.map(q => q[0]).join(" ") + " " + SHOTS[LESSONS.indexOf(L)]).toLowerCase();
+const summaryOf = L => { const s = L.b[0]; const i = s.indexOf(". "); return i > 0 ? s.slice(0, i + 1) : s; };
+function syllabusHTML() {
+  const q = ui.cq.trim().toLowerCase(), nx = nextLesson();
+  let h = "", n = 0;
+  MODULES.forEach(m => {
+    let rows = "";
+    for (let i = m[1]; i <= m[2]; i++) {
+      const L = LESSONS[i - 1];
+      if (q && lessonText(L).indexOf(q) < 0) continue;
+      n++;
+      const d = CS.done[i], open = d || (i === nx && unlocked());
+      rows += '<button class="cr" data-act="cstart" data-v="' + i + '"' + (open ? "" : " disabled") + '><span class="n">' + i + '</span><span class="t">' + esc(L.t) + '<em>' + esc(summaryOf(L)) + '</em></span><span class="s">' + (d ? d.score + "/3" : i === nx && unlocked() ? "Next" : "") + '</span></button>';
+    }
+    if (rows) h += '<h2 class="sec">' + esc(m[0]) + '</h2>' + rows;
+  });
+  if (!n) h = '<p class="sub">No lesson matches. Try another word, for example focus, light or flash.</p>';
+  else if (q) h = '<p class="sub">' + n + (n === 1 ? " lesson matches." : " lessons match.") + ' Lessons later in the course unlock as you finish the earlier ones.</p>' + h;
   return h;
 }
 
 /* ---------- shell ---------- */
 function render() {
   const r = getRecipe(S.look);
-  document.getElementById("hpill").textContent = lab(LIGHT, S.light) + " · " + r.name;
+  document.getElementById("hpill").textContent = qLabel("bright", S.bright) + " \u00B7 " + r.name;
   document.getElementById("nav").innerHTML = TABS.map(t => '<button role="tab" data-act="tab" data-v="' + t[0] + '" aria-selected="' + (S.tab === t[0] ? "true" : "false") + '">' + ICONS[t[0]] + '<span>' + t[1] + '</span></button>').join("");
   const app = document.getElementById("app");
-  app.innerHTML = S.tab === "plan" ? planHTML() : S.tab === "recipes" ? recipesHTML() : S.tab === "ref" ? refHTML() : S.tab === "fix" ? fixHTML() : moreHTML();
+  app.innerHTML = S.tab === "plan" ? planHTML() : S.tab === "course" ? courseHTML() : S.tab === "recipes" ? recipesHTML() : S.tab === "ref" ? refHTML() : S.tab === "fix" ? fixHTML() : moreHTML();
 }
 
+let OFFLINE = "checking";
+function offlineText() {
+  if (OFFLINE === "ready") return "Ready. After this first visit the app opens without a connection. When you are online it quietly updates itself.";
+  if (OFFLINE === "off") return "Not active here. Offline needs sw.js next to index.html and a web address from GitHub Pages. It does not work when the file is opened directly.";
+  return "Setting up. Close and reopen the app once while you have a connection.";
+}
+if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
+  navigator.serviceWorker.register("sw.js").then(() => navigator.serviceWorker.ready).then(() => { OFFLINE = "ready"; if (S.tab === "more") render(); }).catch(() => { OFFLINE = "off"; });
+} else OFFLINE = "off";
 const toggle = (arr, v) => { const i = arr.indexOf(v); if (i >= 0) arr.splice(i, 1); else arr.push(v); };
 
 document.addEventListener("click", ev => {
@@ -825,15 +1673,27 @@ document.addEventListener("click", ev => {
   if (!b) return;
   const act = b.dataset.act, v = b.dataset.v, k = b.dataset.k;
   let scrollTop = false;
-  if (act === "tab") { S.tab = v; ui.editing = null; scrollTop = true; }
+  if (act === "tab") { S.tab = v; ui.editing = null; ui.lesson = null; ui.cmsg = ""; scrollTop = true; }
   else if (act === "set") { S[k] = v; }
-  else if (act === "toggle") { toggle(S[k], v); }
-  else if (act === "quick") { const q = QUICK[parseInt(v, 10)]; S.light = q.light; S.scene = q.scene; S.move = q.move; S.goals = q.goals.slice(); S.extras = q.extras.slice(); scrollTop = false; }
+  else if (act === "reset") { Object.keys(DEFAULTS).forEach(k => { S[k] = DEFAULTS[k]; }); }
   else if (act === "jump") { saveState(); render(); const el = document.getElementById("result"); if (el) el.scrollIntoView({behavior: "smooth", block: "start"}); return; }
   else if (act === "check") { toggle(CHECKS.done, k); saveChecks(); }
   else if (act === "scheck") { toggle(CHECKS.setup, k); saveChecks(); }
   else if (act === "resetchecks") { CHECKS.done = []; saveChecks(); }
   else if (act === "more") { S.more = v; }
+  else if (act === "cstart") { const n = parseInt(v, 10); if (LESSONS[n - 1]) { ui.lesson = n; ui.ans = {}; ui.cmsg = ""; scrollTop = true; } }
+  else if (act === "cback") { ui.lesson = null; scrollTop = true; }
+  else if (act === "ans") { const qi = parseInt(b.dataset.q, 10); if (ui.ans[qi] === undefined) ui.ans[qi] = parseInt(v, 10); }
+  else if (act === "cretake") { ui.ans = {}; }
+  else if (act === "cdone") {
+    const n = parseInt(v, 10), L = LESSONS[n - 1]; let sc = 0;
+    L.q.forEach((q, qi) => { if (ui.ans[qi] === q[2]) sc++; });
+    if (!CS.done[n]) { CS.done[n] = {date: dstr(), score: sc}; saveCourse(); }
+    ui.lesson = null; ui.ans = {}; scrollTop = true;
+    ui.cmsg = "Day " + n + " complete. Streak: " + streak() + (streak() === 1 ? " day." : " days.");
+  }
+  else if (act === "shot") { if (CS.shots[v]) delete CS.shots[v]; else CS.shots[v] = dstr(); saveCourse(); }
+  else if (act === "cunlock") { CS.override = dstr(); saveCourse(); }
   else if (act === "ruse") { S.look = v; S.tab = "plan"; scrollTop = true; }
   else if (act === "ropen") { ui.openRecipe = ui.openRecipe === v ? null : v; }
   else if (act === "rnew") { ui.editing = {name:"", slot:"None", film:"Provia/Standard", grain:"Off", grainSize:"Small", cce:"Off", fxblue:"Off", wb:"Auto", wbR:0, wbB:0, dr:"Auto", drp:"Off", hl:0, sh:0, color:0, sharp:0, nr:0, clarity:0, notes:""}; scrollTop = true; }
@@ -849,24 +1709,38 @@ document.addEventListener("click", ev => {
     else userRecipes.push(c);
     saveRecipes(); ui.editing = null; ui.openRecipe = c.id; scrollTop = true;
   }
-  else if (act === "rexport") { ui.exportText = JSON.stringify({app:"x100vi", v:1, recipes:userRecipes}); ui.importOpen = false; ui.importMsg = ""; try { navigator.clipboard && navigator.clipboard.writeText(ui.exportText); } catch (e) {} }
+  else if (act === "rexport") { ui.exportText = JSON.stringify({app:"x100vi", v:2, recipes:userRecipes, course:{done:CS.done, shots:CS.shots}, setup:CHECKS.setup}); ui.importOpen = false; ui.importMsg = ""; try { navigator.clipboard && navigator.clipboard.writeText(ui.exportText); } catch (e) {} }
   else if (act === "rimport") { ui.importOpen = !ui.importOpen; ui.exportText = null; ui.importMsg = ""; }
   else if (act === "rdoimport") {
     const t = (document.getElementById("f-import") || {}).value || "";
     try {
       const d = JSON.parse(t);
       const list = Array.isArray(d) ? d : (d && Array.isArray(d.recipes) ? d.recipes : null);
-      if (!list) throw new Error("no list");
-      list.forEach(x => userRecipes.push(cleanRecipe(x)));
-      saveRecipes(); ui.importOpen = false; ui.importMsg = "Imported " + list.length + " recipe" + (list.length === 1 ? "" : "s") + ".";
+      if (!list && !(d && (d.course || d.setup))) throw new Error("empty");
+      const key = x => { const c = cleanRecipe(x); delete c.id; return JSON.stringify(c); };
+      const have = userRecipes.map(key);
+      let nr = 0, nl = 0, ns = 0;
+      (list || []).forEach(x => { const k = key(x); if (have.indexOf(k) < 0) { have.push(k); userRecipes.push(cleanRecipe(x)); nr++; } });
+      if (d.course && d.course.done && typeof d.course.done === "object") {
+        Object.keys(d.course.done).forEach(n => { const e = d.course.done[n]; if (+n >= 1 && +n <= 30 && !CS.done[n] && e && /^\d{4}-\d{2}-\d{2}/.test(String(e.date))) { CS.done[n] = {date: e.date.slice(0, 10), score: num(e.score, 0, 3, 0)}; nl++; } });
+      }
+      if (d.course && d.course.shots && typeof d.course.shots === "object") Object.keys(d.course.shots).forEach(n => { if (+n >= 1 && +n <= 30 && !CS.shots[n]) { CS.shots[n] = String(d.course.shots[n]).slice(0, 10); nl += 0; } });
+      if (Array.isArray(d.setup)) d.setup.forEach(k => { if (typeof k === "string" && CHECKS.setup.indexOf(k) < 0) { CHECKS.setup.push(k); ns++; } });
+      saveRecipes(); saveCourse(); saveChecks(); ui.importOpen = false;
+      ui.importMsg = "Restored " + nr + " new recipe" + (nr === 1 ? "" : "s") + ", " + nl + " lesson" + (nl === 1 ? "" : "s") + " and " + ns + " setup tick" + (ns === 1 ? "" : "s") + ". Items you already have were left alone.";
     } catch (e) { ui.importMsg = "That text could not be read. Paste the full exported text and try again."; }
   }
   saveState(); render();
   if (scrollTop) window.scrollTo(0, 0);
 });
 
+document.addEventListener("change", ev => {
+  if (ev.target && ev.target.id === "rg") { ui.rg = ev.target.value; document.getElementById("refres").innerHTML = refResults(); }
+});
+
 document.addEventListener("input", ev => {
   if (ev.target && ev.target.id === "q") { ui.q = ev.target.value; document.getElementById("refres").innerHTML = refResults(); }
+  if (ev.target && ev.target.id === "cq") { ui.cq = ev.target.value; document.getElementById("cres").innerHTML = syllabusHTML(); }
 });
 
 render();
