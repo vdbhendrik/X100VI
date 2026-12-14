@@ -1,5 +1,5 @@
-/* X100VI Guide service worker. Version: 4a6e13a1 */
-const CACHE = "x100vi-4a6e13a1";
+/* X100VI Guide service worker. Version: c8e3d622 */
+const CACHE = "x100vi-c8e3d622";
 const CORE = ["./", "index.html", "manifest.webmanifest", "icon-180.png", "icon-512.png"];
 
 self.addEventListener("install", e => {

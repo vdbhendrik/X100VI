@@ -1190,16 +1190,18 @@ function compute(s, r) {
   /* look adjustments on top of the recipe */
   let wbR = r.wbR, wbB = r.wbB;
   if (isVintage) {
-    if (surf === "snow") { wbR = 1; wbB = 0; }
-    else if (tint === "warm" || indoorish) { wbR = 1; wbB = -1; }
-    else if (tint === "cool") { wbR = Math.min(9, r.wbR + 1); wbB = r.wbB - 1; }
-    else if (people) { wbR = 2; wbB = -1; }
+    let dR = 0, dB = 0;
+    if (surf === "snow") { dR = -2; dB = 2; }
+    else if (tint === "warm" || indoorish) { dR = -2; dB = 1; }
+    else if (tint === "cool") { dR = 1; dB = -1; }
+    else if (people) { dR = -1; dB = 1; }
+    wbR = Math.max(-9, Math.min(9, r.wbR + dR)); wbB = Math.max(-9, Math.min(9, r.wbB + dB));
   }
   const wbChanged = (wbR !== r.wbR || wbB !== r.wbB);
   const wbVal = r.wb + " (R " + sg(wbR) + ", B " + sg(wbB) + ")";
   const drWanted = (hiContrast || surf === "snow" || (surf === "sand" && B === "very") || (back && day));
   const dr200 = drWanted && r.drp === "Off";
-  const nrChange = isVintage && dark;
+  const nrVal = Math.max(-4, Math.min(4, r.nr + 2)), nrChange = isVintage && dark && nrVal !== r.nr;
 
   /* warnings and tips */
   const warns = [], tips = [];
@@ -1242,7 +1244,7 @@ function compute(s, r) {
   lookSteps.push({id:"selcustom", val: r.slot !== "None" ? "Select " + r.slot : "No saved bank. Enter the recipe values by hand", why: "Loads the recipe " + r.name + " in one step." });
   if (wbChanged) lookSteps.push({id:"wb", val: wbVal, why: "Adjusted from the recipe for this light, so the warmth looks right and the colours do not drift."});
   if (dr200) lookSteps.push({id:"dr", val: "200%", why: "This scene has very bright and dark parts. 200% keeps detail in the bright parts."});
-  if (nrChange) lookSteps.push({id:"hinr", val: sg(-2), why: "Dark scenes use high ISO. Slightly more noise reduction than the recipe keeps the picture from looking messy."});
+  if (nrChange) lookSteps.push({id:"hinr", val: sg(nrVal), why: "Dark scenes use high ISO. Slightly more noise reduction than the recipe keeps the picture from looking messy."});
   A("look", "Look: " + r.name, lookSteps);
 
   A("focus", "Focus and metering", [
@@ -1280,8 +1282,11 @@ let S = LS.get("x100vi-state-v3", null) || {};
 S = Object.assign({tab:"plan", look:"vintage", more:"basics"}, DEFAULTS, S);
 Q.forEach(q => { if (!qOpts(q.key).some(o => o[0] === S[q.key])) S[q.key] = DEFAULTS[q.key]; });
 if (["plan","course","recipes","ref","fix","more"].indexOf(S.tab) < 0) S.tab = "plan";
-let userRecipes = LS.get("x100vi-recipes-v1", []);
-if (!Array.isArray(userRecipes)) userRecipes = [];
+let userRecipes = LS.get("x100vi-recipes-v2", null);
+if (!Array.isArray(userRecipes)) {
+  const old = LS.get("x100vi-recipes-v1", []);
+  userRecipes = BUILTIN.map(b => { const c = Object.assign({}, b); delete c.builtin; return c; }).concat(Array.isArray(old) ? old : []);
+}
 userRecipes.forEach(r => { if (r.wb === "Auto White Priority") r.wb = "White Priority"; if (r.wb === "Auto Ambience Priority") r.wb = "Ambience Priority"; });
 let CHECKS = LS.get("x100vi-checks-v1", {sig:"", done:[], setup:[]});
 if (!CHECKS || typeof CHECKS !== "object") CHECKS = {sig:"", done:[], setup:[]};
@@ -1289,10 +1294,10 @@ CHECKS.done = CHECKS.done || []; CHECKS.setup = CHECKS.setup || [];
 let ui = {rg:"", cq:"", lesson:null, ans:{}, cmsg:"", editing:null, q:"", openRecipe:null, confirmDel:null, exportText:null, importOpen:false, importMsg:""};
 
 const saveState = () => LS.set("x100vi-state-v3", S);
-const saveRecipes = () => LS.set("x100vi-recipes-v1", userRecipes);
+const saveRecipes = () => LS.set("x100vi-recipes-v2", userRecipes);
 const saveChecks = () => LS.set("x100vi-checks-v1", CHECKS);
-const allRecipes = () => BUILTIN.concat(userRecipes);
-const getRecipe = id => allRecipes().find(r => r.id === id) || BUILTIN[0];
+const allRecipes = () => userRecipes;
+const getRecipe = id => userRecipes.find(r => r.id === id) || userRecipes[0] || BUILTIN[0];
 
 /* ---------- small renderers ---------- */
 const CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="#F4F3EC" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
@@ -1415,14 +1420,14 @@ function recipeForm(r) {
 
 function recipeCard(r) {
   const open = ui.openRecipe === r.id;
-  let h = '<div class="step"><div class="kick">' + (r.builtin ? "Built in" : "Your recipe") + '</div><div class="nm">' + esc(r.name) + '</div><div class="vals">' +
+  let h = '<div class="step"><div class="kick">' + "Recipe" + '</div><div class="nm">' + esc(r.name) + '</div><div class="vals">' +
     (r.slot !== "None" ? '<span class="pill">' + esc(r.slot) + '</span> ' : '') + '<span class="pill out">' + esc(r.film) + '</span> <span class="pill out">' + (r.grain === "Off" ? "No grain" : esc(r.grain) + " grain") + '</span></div>';
   if (r.notes) h += '<p class="sub" style="margin-top:10px">' + esc(r.notes) + '</p>';
   h += '<div class="row"><button class="btn small solid" data-act="ruse" data-v="' + esc(r.id) + '">Use in plan</button>' +
     '<button class="btn small" data-act="ropen" data-v="' + esc(r.id) + '">' + (open ? "Hide values" : "Show values") + '</button>' +
-    (r.builtin ? '' : '<button class="btn small" data-act="redit" data-v="' + esc(r.id) + '">Edit</button>') +
+    '<button class="btn small" data-act="redit" data-v="' + esc(r.id) + '">Edit</button>' +
     '<button class="btn small" data-act="rdup" data-v="' + esc(r.id) + '">Duplicate</button>' +
-    (r.builtin ? '' : '<button class="btn small danger" data-act="rdel" data-v="' + esc(r.id) + '">' + (ui.confirmDel === r.id ? "Tap to confirm" : "Delete") + '</button>') + '</div>';
+    (userRecipes.length > 1 ? '<button class="btn small danger" data-act="rdel" data-v="' + esc(r.id) + '">' + (ui.confirmDel === r.id ? "Tap to confirm" : "Delete") + '</button>' : '') + '</div>';
   if (open) {
     h += '<div style="margin-top:6px">' + recipeRowsHTML(r) + '</div>';
     const clash = allRecipes().filter(x => x.id !== r.id && r.slot !== "None" && x.slot === r.slot);
@@ -1434,11 +1439,12 @@ function recipeCard(r) {
 function recipesHTML() {
   if (ui.editing) return recipeForm(ui.editing);
   let h = '<div class="kick">Recipe library</div><div class="big">Film recipes</div>';
-  h += '<p class="sub">A recipe is a saved set of Image Quality settings that gives photos a certain look. Built-in recipes cannot be edited, but you can duplicate one and change the copy.</p>';
+  h += '<p class="sub">A recipe is a saved set of Image Quality settings that gives photos a certain look. You can edit, rename, duplicate or delete any recipe. Edit opens it and lets you change the name too.</p>';
   h += '<div class="row"><button class="btn solid block" data-act="rnew">+ New recipe</button></div>';
-  h += '<div class="lab">Built in<small>' + BUILTIN.length + ' recipes</small></div>' + BUILTIN.map(recipeCard).join("");
-  h += '<div class="lab">Your recipes<small>' + userRecipes.length + ' saved</small></div>';
-  h += userRecipes.length ? userRecipes.map(recipeCard).join("") : '<p class="sub">Nothing yet. Tap New recipe, or duplicate a built-in one to start from it.</p>';
+  h += '<div class="lab">Recipes<small>' + userRecipes.length + ' saved</small></div>' + userRecipes.map(recipeCard).join("");
+  const missing = BUILTIN.filter(b => !userRecipes.some(r => r.id === b.id));
+  if (missing.length) h += '<div class="row"><button class="btn small" data-act="rrestore">Bring back ' + missing.length + ' deleted starter recipe' + (missing.length === 1 ? '' : 's') + '</button></div>';
+  if (userRecipes.length === 1) h += '<p class="sub">The last recipe cannot be deleted, because the Plan needs one to work from.</p>';
   h += '<div class="lab">Backup<small>Recipes live on this device</small></div>';
   h += '<p class="sub">Your recipes are stored in this browser only. Clearing website data erases them, so export now and then.</p>';
   h += '<div class="row"><button class="btn" data-act="rexport">Back up all</button><button class="btn" data-act="rimport">Restore</button></div>';
@@ -1699,7 +1705,8 @@ document.addEventListener("click", ev => {
   else if (act === "rnew") { ui.editing = {name:"", slot:"None", film:"Provia/Standard", grain:"Off", grainSize:"Small", cce:"Off", fxblue:"Off", wb:"Auto", wbR:0, wbB:0, dr:"Auto", drp:"Off", hl:0, sh:0, color:0, sharp:0, nr:0, clarity:0, notes:""}; scrollTop = true; }
   else if (act === "redit") { const r = userRecipes.find(x => x.id === v); if (r) { ui.editing = Object.assign({}, r); scrollTop = true; } }
   else if (act === "rdup") { const r = getRecipe(v); const c = cleanRecipe(r); c.name = (r.name + " copy").slice(0, 40); c.slot = "None"; userRecipes.push(c); saveRecipes(); ui.openRecipe = c.id; }
-  else if (act === "rdel") { if (ui.confirmDel === v) { userRecipes = userRecipes.filter(x => x.id !== v); if (S.look === v) S.look = "vintage"; ui.confirmDel = null; saveRecipes(); } else { ui.confirmDel = v; } }
+  else if (act === "rrestore") { BUILTIN.forEach(b => { if (!userRecipes.some(r => r.id === b.id)) { const c = Object.assign({}, b); delete c.builtin; userRecipes.push(c); } }); saveRecipes(); }
+  else if (act === "rdel") { if (userRecipes.length > 1 && ui.confirmDel === v) { userRecipes = userRecipes.filter(x => x.id !== v); if (S.look === v) S.look = (userRecipes[0] || BUILTIN[0]).id; ui.confirmDel = null; saveRecipes(); } else if (userRecipes.length > 1) { ui.confirmDel = v; } }
   else if (act === "rcancel") { ui.editing = null; scrollTop = true; }
   else if (act === "rsave") {
     const f = readForm();
@@ -1719,8 +1726,9 @@ document.addEventListener("click", ev => {
       if (!list && !(d && (d.course || d.setup))) throw new Error("empty");
       const key = x => { const c = cleanRecipe(x); delete c.id; return JSON.stringify(c); };
       const have = userRecipes.map(key);
+      const ids = userRecipes.map(r => r.id);
       let nr = 0, nl = 0, ns = 0;
-      (list || []).forEach(x => { const k = key(x); if (have.indexOf(k) < 0) { have.push(k); userRecipes.push(cleanRecipe(x)); nr++; } });
+      (list || []).forEach(x => { const k = key(x); const sid = x && typeof x.id === "string" ? x.id.slice(0, 20) : ""; if (have.indexOf(k) < 0 && !(sid && ids.indexOf(sid) >= 0)) { have.push(k); const c = cleanRecipe(x); if (sid) { c.id = sid; ids.push(sid); } userRecipes.push(c); nr++; } });
       if (d.course && d.course.done && typeof d.course.done === "object") {
         Object.keys(d.course.done).forEach(n => { const e = d.course.done[n]; if (+n >= 1 && +n <= 30 && !CS.done[n] && e && /^\d{4}-\d{2}-\d{2}/.test(String(e.date))) { CS.done[n] = {date: e.date.slice(0, 10), score: num(e.score, 0, 3, 0)}; nl++; } });
       }
