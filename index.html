@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="X100VI">
+<meta name="theme-color" content="#0F0F0F">
+<title>X100VI Field Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F4F3EC; --ink:#0F0F0F; --mute:#6A6962; --line:#CFCDC3; --card:#FAF9F4;
+  --red:#B3261E; --redbg:#F6E4E0; --green:#2E5E3E; --greenbg:#E3EDE2;
+  --cond:"Barlow Condensed","Avenir Next Condensed","Arial Narrow","Helvetica Neue",sans-serif;
+  --serif:"Instrument Serif","Iowan Old Style","Palatino","Times New Roman",serif;
+  --sans:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.5}
+body{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
+.cond{font-family:var(--cond);text-transform:uppercase;font-weight:700;letter-spacing:.03em}
+.serif{font-family:var(--serif);font-weight:400}
+
+/* header */
+header{position:sticky;top:0;z-index:20;background:var(--ink);color:var(--bg);padding:calc(env(safe-area-inset-top) + 14px) 18px 14px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+header h1{margin:0;font-family:var(--cond);text-transform:uppercase;font-weight:700;font-size:28px;line-height:1;letter-spacing:.01em;white-space:nowrap}
+.hpill{font-family:var(--cond);text-transform:uppercase;font-weight:700;font-size:16px;letter-spacing:.04em;border:1.5px solid #8b8a82;border-radius:10px;padding:8px 12px;max-width:58%;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wrap{max-width:760px;margin:0 auto;padding:6px 18px 0}
+
+/* type */
+h2.sec{font-family:var(--cond);text-transform:uppercase;font-weight:700;font-size:26px;letter-spacing:.04em;margin:30px 0 10px}
+.lab{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-family:var(--cond);text-transform:uppercase;font-weight:700;font-size:23px;letter-spacing:.05em;margin:28px 0 12px}
+.lab small{white-space:nowrap;font-size:14px;color:var(--mute);font-weight:600;letter-spacing:.05em}
+.kick{font-family:var(--cond);text-transform:uppercase;font-weight:700;font-size:15px;letter-spacing:.1em;color:var(--mute)}
+.big{font-family:var(--serif);font-size:40px;line-height:1.05;margin:4px 0 14px;font-weight:400}
+.sub{color:#45443e;font-size:15px;margin:0 0 12px}
+.rule{border:0;border-top:1.5px solid var(--line);margin:22px 0}
+
+/* chips and buttons */
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chip{appearance:none;font-family:var(--cond);text-transform:uppercase;font-weight:700;font-size:22px;letter-spacing:.03em;line-height:1;color:var(--ink);background:transparent;border:2px solid var(--ink);border-radius:13px;padding:13px 16px;min-height:50px;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.scroller{display:flex;gap:10px;overflow-x:auto;margin:0 -18px;padding:2px 18px 6px;scrollbar-width:none}
+.scroller::-webkit-scrollbar{display:none}
+.scene{flex:0 0 auto;appearance:none;font-family:var(--cond);text-transform:uppercase;font-weight:700;font-size:20px;letter-spacing:.04em;color:var(--bg);background:var(--ink);border:0;border-radius:12px;padding:13px 16px;min-height:48px;cursor:pointer}
+.btn{appearance:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-family:var(--cond);text-transform:uppercase;font-weight:700;font-size:21px;letter-spacing:.05em;color:var(--ink);background:transparent;border:2px solid var(--ink);border-radius:13px;padding:12px 18px;min-height:50px;cursor:pointer}
+.btn.solid{background:var(--ink);color:var(--bg)}
+.btn.block{display:flex;width:100%}
+.btn.small{font-size:17px;min-height:42px;padding:8px 13px;border-radius:11px}
+.btn.danger{color:var(--red);border-color:var(--red)}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}
+
+/* pills */
+.pill{display:inline-block;font-family:var(--cond);text-transform:uppercase;font-weight:700;font-size:20px;letter-spacing:.04em;line-height:1.1;border-radius:11px;padding:9px 13px;background:var(--ink);color:var(--bg)}
+.pill.out{background:transparent;color:var(--mute);border:1.5px solid var(--line)}
+
+/* summary tiles */
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}
+.tile{background:var(--ink);color:var(--bg);border-radius:14px;padding:12px 8px 10px;text-align:center}
+.tile small{display:block;font-family:var(--cond);text-transform:uppercase;font-weight:700;letter-spacing:.1em;font-size:14px;color:#b5b4aa}
+.tile b{display:block;font-family:var(--cond);font-weight:700;font-size:32px;line-height:1.1;margin-top:2px;text-transform:uppercase}
+
+/* steps */
+.group{font-family:var(--cond);text-transform:uppercase;font-weight:700;font-size:26px;letter-spacing:.05em;margin:32px 0 6px;padding-top:14px;border-top:2px solid var(--ink)}
+.step{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:16px;margin:12px 0}
+.step.done{opacity:.5}
+.step .top{display:flex;gap:12px;align-items:flex-start}
+.tick{flex:0 0 auto;width:34px;height:34px;border-radius:10px;border:2px solid var(--ink);background:transparent;color:var(--bg);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;margin-top:2px}
+.step.done .tick{background:var(--ink)}
+.tick svg{width:18px;height:18px;display:none}
+.step.done .tick svg{display:block}
+.step .nm{font-family:var(--serif);font-size:30px;line-height:1.05;margin:2px 0 8px}
+.step .where{font-family:var(--cond);text-transform:uppercase;font-weight:700;letter-spacing:.07em;font-size:14px;color:var(--mute);margin:2px 0 0}
+.step .vals{margin:2px 0 4px}
+.step dl{margin:12px 0 0;padding-top:10px;border-top:1.5px solid var(--line)}
+.step dt{font-family:var(--cond);text-transform:uppercase;font-weight:700;letter-spacing:.1em;font-size:14px;color:var(--mute);margin-top:10px}
+.step dd{margin:2px 0 0;font-size:15px;color:#262622}
+
+.warn,.tip{border-radius:12px;padding:12px 14px;margin:10px 0;font-size:15px}
+.warn{background:var(--redbg);border-left:5px solid var(--red)}
+.tip{background:var(--greenbg);border-left:5px solid var(--green)}
+.easy{border:2px dashed var(--ink);border-radius:14px;padding:12px 14px;margin:14px 0;font-size:15px}
+
+/* details */
+details{border-top:1.5px solid var(--line)}
+details:last-of-type{border-bottom:1.5px solid var(--line)}
+summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 0}
+summary::-webkit-details-marker{display:none}
+summary .t{font-family:var(--serif);font-size:24px;line-height:1.1}
+summary .r{font-family:var(--cond);text-transform:uppercase;font-weight:700;font-size:15px;letter-spacing:.05em;color:var(--mute);text-align:right}
+summary::after{content:"+";font-family:var(--cond);font-weight:700;font-size:28px;line-height:1;flex:0 0 auto}
+details[open] summary::after{content:"\2212"}
+details .in{padding:0 0 18px;font-size:15px;color:#262622}
+details .in p{margin:6px 0}
+details .in dt{font-family:var(--cond);text-transform:uppercase;font-weight:700;letter-spacing:.1em;font-size:14px;color:var(--mute);margin-top:10px}
+details .in dd{margin:2px 0 0}
+table{width:100%;border-collapse:collapse;font-size:15px}
+td{padding:8px 4px;border-bottom:1px solid var(--line);vertical-align:top}
+td:first-child{font-family:var(--cond);text-transform:uppercase;font-weight:700;letter-spacing:.05em;font-size:16px;color:var(--mute);width:44%}
+
+/* forms */
+.field{margin:14px 0}
+.field label{display:block;font-family:var(--cond);text-transform:uppercase;font-weight:700;letter-spacing:.08em;font-size:16px;margin-bottom:6px}
+input[type=text],input[type=number],select,textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:2px solid var(--ink);border-radius:12px;padding:11px 12px;min-height:48px;appearance:none;-webkit-appearance:none}
+select{background-image:linear-gradient(45deg,transparent 50%,var(--ink) 50%),linear-gradient(135deg,var(--ink) 50%,transparent 50%);background-position:calc(100% - 20px) 50%,calc(100% - 14px) 50%;background-size:6px 6px;background-repeat:no-repeat;padding-right:36px}
+textarea{min-height:90px;resize:vertical}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.search{margin:6px 0 14px}
+.seg{display:flex;background:var(--ink);border-radius:13px;padding:5px;gap:4px;margin:6px 0 4px}
+.seg button{flex:1;appearance:none;border:0;background:transparent;color:var(--bg);font-family:var(--cond);text-transform:uppercase;font-weight:700;font-size:19px;letter-spacing:.05em;padding:10px 4px;border-radius:9px;cursor:pointer;min-height:44px}
+.seg button[aria-pressed="true"]{background:var(--bg);color:var(--ink)}
+.check{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1.5px solid var(--line)}
+.check input{width:24px;height:24px;margin-top:1px;accent-color:var(--ink);flex:0 0 auto}
+.footer{color:var(--mute);font-size:13px;margin:34px 0 8px}
+
+/* bottom nav */
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:2px solid var(--ink);display:flex;padding:7px 8px calc(7px + env(safe-area-inset-bottom));gap:2px;z-index:30}
+nav button{flex:1;appearance:none;border:0;background:transparent;color:#4a4a44;display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 2px 6px;border-radius:13px;cursor:pointer;min-height:56px;font-family:var(--cond);text-transform:uppercase;font-weight:700;letter-spacing:.03em;font-size:13px}
+nav button svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+nav button[aria-selected="true"]{background:var(--ink);color:var(--bg)}
+</style>
+</head>
+<body>
+<header><h1>X100VI Guide</h1><div class="hpill" id="hpill"></div></header>
+<div class="wrap">
+  <main id="app"></main>
+  <p class="footer">Values are starting points based on common photography practice and the official Fujifilm X100VI manual. Check the first photo on screen and adjust. They are not Fujifilm factory defaults.</p>
+</div>
+<nav id="nav" role="tablist"></nav>
+<script>
+/* ---------- Settings data: every item, in camera menu order ---------- */
+const GROUPS = [
+  ["ctrl","Camera controls"],["iq","Image Quality Setting"],["af","AF/MF Setting"],["sh","Shooting Setting"],
+  ["fl","Flash Setting"],["mv","Movie Setting (photo menus)"],["pb","Playback menu"],["us","Set-Up: User Setting"],
+  ["so","Set-Up: Sound Setting"],["sc","Set-Up: Screen Setting"],["bd","Set-Up: Button/Dial Setting"],
+  ["pw","Set-Up: Power Management"],["sd","Set-Up: Save Data Setting"],["nw","Network/USB Setting"]
+];
+
+/* id, group, page (or full location for camera controls), name, recommended, what it does, practical example */
+const RAW = [
+["ap","ctrl","Ring around the lens","Aperture ring","A, or f/2 to f/8","How wide the lens opens. A low f-number such as f/2 opens it wide, lets in lots of light and blurs the background. A high f-number such as f/8 lets in less light and keeps more of the scene sharp. A means the camera chooses.","f/2 for a portrait with a blurry background. f/8 for a mountain view where everything should be sharp."],
+["ss","ctrl","Dial on top","Shutter speed dial","A","How long the sensor looks at the scene. A fast speed such as 1/1000 sec freezes movement. A slow speed such as 1/15 sec blurs movement and needs a steady camera. A means the camera chooses.","1/1000 sec to freeze a skier. 1/4 sec on a tripod to turn a waterfall into silky water."],
+["iso","ctrl","ISO control on top of the camera","ISO","A","How sensitive the sensor is to light. Low ISO such as 125 is the cleanest. High ISO such as 6400 brightens dark scenes but adds noise, which looks like speckles. A means the camera picks within the limits you set in ISO Auto Setting.","ISO 125 on a sunny day. ISO 3200 in a dim restaurant."],
+["ec","ctrl","Dial on top","Exposure compensation dial","0","A correction to the camera's brightness choice. Turn toward plus to make photos brighter and toward minus to make them darker.","Snow often comes out grey. Turn to +1 and it looks white. A night street that looks too bright goes to −2/3."],
+["fm","ctrl","Switch on the left side of the camera","Focus mode switch","S","S means single. The camera focuses once when you half-press. C means continuous. It keeps refocusing so a moving subject stays sharp. M means manual focus.","S for a building or a posed portrait. C for a child running."],
+["qbtn","ctrl","Q button","Q (quick menu) button","Press to open","Opens the quick menu, a short list of the settings you change most. Hold it for about two seconds to choose which items appear.","Change the Film Simulation from the quick menu in two taps instead of digging through the main menu."],
+["dispback","ctrl","DISP/BACK button","DISP/BACK button","Hold in shooting mode to open Fn settings","Changes what the screen shows. Holding it in shooting mode opens Function (Fn) Setting, where you give jobs to the function buttons.","Hold DISP/BACK, pick a button and give it a job such as ND Filter."],
+
+["imgsize","iq","1","Image Size","L 3:2","How large the photo is and its shape. Options are 3:2, 4:3, 16:9, 5:4 and 1:1, each in three sizes. The largest is 7728 × 5152 pixels.","L 3:2 for photos you may print big or crop later. 1:1 if you only post square photos."],
+["imgqual","iq","1","Image Quality","Fine","How much the JPEG is compressed, and whether you also save a RAW file. Options are Fine, Normal, Fine+RAW, Normal+RAW and RAW. A RAW file is an unprocessed copy you can edit heavily later.","A sunset with a blown-out sky is easier to rescue from a RAW file. Fine alone is enough when you trust your recipe."],
+["rawrec","iq","1","RAW Recording","Lossless Compressed","How the RAW file is stored. Uncompressed is the largest. Lossless Compressed keeps full quality in a smaller file. Compressed is smallest but loses a little data.","Only matters if you shoot RAW. Lossless Compressed saves card space with no quality loss."],
+["jpegheif","iq","1","Select JPEG/HEIF","JPEG","The file type for pictures. JPEG opens everywhere. HEIF is smaller but turns off Clarity and forces the sRGB colour space, and its files must be renamed from .HIF to .HEIC for computers.","Keep JPEG so photos open on any phone, laptop or website."],
+["filmsim","iq","1","Film Simulation","Classic Chrome for the vintage look","The colour and contrast style of a classic Fujifilm film. Options include Provia/Standard, Velvia/Vivid, Astia/Soft, Classic Chrome, Reala Ace, Pro Neg. Hi, Pro Neg. Std, Classic Neg., Nostalgic Neg., Eterna/Cinema, Eterna Bleach Bypass, Acros, Monochrome and Sepia.","Velvia for punchy landscape colours. Astia for soft portrait skin. Acros for black and white."],
+["mono","iq","1","Monochromatic Color","0","Adds a warm or cool tint to the black-and-white styles such as Acros.","A warm tint gives an old-photo feel. A cool tint gives a modern steel look."],
+["grain","iq","1","Grain Effect","Strong, Large (vintage) or Off (clean)","Adds artificial film grain. Roughness is Strong, Weak or Off. Size is Large or Small.","Strong and Large looks like fast film in a 1970s snapshot. Off gives clean, sharp images."],
+["cce","iq","1","Color Chrome Effect","Strong","Extends the tonal range of strongly saturated reds, yellows and greens. Options are Strong, Weak and Off.","A red jacket keeps its texture and depth and does not turn into a flat red blob."],
+["fxblue","iq","2","Color Chrome FX Blue","Weak","The same idea as Color Chrome Effect, but for blues. Options are Strong, Weak and Off.","A blue sky keeps its gradations and does not turn flat and bright."],
+["smooth","iq","2","Smooth Skin Effect","Off","Softens skin texture in portraits. Options are Strong, Weak and Off.","Weak for a quick portrait of a friend when you do not want to retouch."],
+["wb","iq","2","White Balance","Auto","Tells the camera what white looks like under the light you are in, so colours do not look blue or orange. Options include White Priority, Auto, Ambience Priority, Daylight, Shade, Fluorescent, Incandescent, Underwater, Color Temperature and Custom. Open an option and use the focus stick to shift it toward red or blue.","Indoors under a yellow bulb, Auto White Priority makes a white wall look white while Ambience Priority keeps the warm glow. The vintage recipe shifts to R +3, B −2 for a warm look."],
+["dr","iq","2","Dynamic Range","Auto","Protects bright areas from turning pure white. Options are Auto, 100%, 200% and 400%. Auto chooses 100% or 200%. 200% needs ISO 250 to 12800 and 400% needs ISO 500 to 12800.","On a sunny street, 200% keeps the detail in a bright white shirt."],
+["drp","iq","2","D Range Priority","Off","An automatic version of Dynamic Range. Any setting other than Off adjusts Tone Curve and Dynamic Range for you and overrides your own values. Options are Auto, Strong, Weak and Off.","Leave it Off so your recipe values are not overridden."],
+["tone","iq","2","Tone Curve","Highlight +1, Shadow +1 (vintage)","Adjusts contrast. Highlight changes the bright areas and Shadow changes the dark areas. Each ranges from −2 to +4. Higher values mean more contrast.","Shadow +1 makes dark areas deeper and the image punchier."],
+["color","iq","2","Color","+3 (vintage), 0 (natural)","How strong the colours are. Range −4 to +4.","+4 makes a red scarf or green hedge look vibrant. −2 gives muted colours."],
+["sharp","iq","2","Sharpness","−1 (vintage)","How crisp the edges look. Range −4 to +4. Lower values give a softer, more film-like look.","−1 on a face looks gentler. +2 on a brick wall brings out the texture."],
+["hinr","iq","3","High ISO NR","−4 (vintage)","NR means noise reduction. It smooths the speckles you get at high ISO but also smooths fine texture. Range −4 to +4.","Indoors at ISO 6400, +4 gives a clean but plasticky picture and −4 keeps a gritty texture."],
+["clarity","iq","3","Clarity","0","Boosts or softens mid-tone contrast. Range −5 to +5. Non-zero values lengthen the save time, and it is not available with HEIF.","+3 on a rocky mountain makes the rock look more rugged."],
+["lenr","iq","3","Long Exposure NR","On","Reduces speckles in exposures of about a second or longer. It increases the save time.","A 10-second night shot takes extra time before the camera is ready again."],
+["colorspace","iq","3","Color Space","sRGB","The range of colours used. sRGB is recommended for most situations. Adobe RGB is for commercial printing.","Use sRGB for phones, social media and normal prints."],
+["pixelmap","iq","3","Pixel Mapping","Leave alone","A repair tool for bright dots (stuck pixels) in photos. It needs a full battery, cannot run when the camera is hot and takes tens of seconds.","Use it only if the same bright dot shows up in every photo."],
+["selcustom","iq","3","Select Custom Setting","C1 for the vintage recipe","Loads a saved bank of Image Quality settings, from C1 to C7.","After you save the vintage recipe to C1, pick C1 here to switch to it at once."],
+["editcustom","iq","3","Edit/Save Custom Setting","Save your recipe to C1","Creates, edits, copies, erases or renames a bank.","Set up the recipe once, then save it to C1."],
+["autoupdate","iq","3","Auto Update Custom Setting","Disable","Enable means any change you make later silently overwrites the saved bank. Disable means you must save manually.","Disable keeps your saved recipe intact while you experiment."],
+
+["focusarea","af","1","Focus Area","Single Point","The size and position of the focus square.","Move the square over a person's eye to focus exactly there."],
+["afmode","af","1","AF Mode","Single Point","How the camera picks what to focus on. Common choices are Single Point, Zone, Wide/Tracking and All.","Single Point for a portrait. Wide/Tracking in C focus mode for a child running across a park."],
+["zonecustom","af","1","Zone Custom Setting","Leave alone","Creates three custom focus zones (Zone Custom 1 to 3) used when AF Mode is Zone.","Make a wide, flat zone for a horizontal action such as a cyclist passing."],
+["afmodeall","af","1","AF Mode All Setting","Leave alone","Chooses the focus area used when AF Mode is All, set separately for AF-S and AF-C.","Only needed if you use the All mode."],
+["afc","af","1","AF-C Custom Settings","Set 1 (Multi Purpose)","Presets for how the camera tracks a moving subject. Sets 1 to 5 are Multi Purpose, Ignore Obstacles, Accelerating/Decelerating, Suddenly Appearing and Erratic. Set 6 lets you adjust the details. It only applies when the focus switch is on C.","Set 2 helps when a branch crosses between you and a bird, so the camera does not jump to the branch."],
+["storeaf","af","1","Store AF Mode by Orientation","Off","Off uses the same focus settings in portrait and landscape. Focus Area Only stores the focus area separately. On stores focus mode and focus area separately.","On is handy if you always use a left focus point for horizontal shots and a top point for vertical shots."],
+["afpoint","af","1","AF Point Display","On","Shows individual focus frames in Zone or Wide/Tracking mode.","You see exactly which frames locked on."],
+["wrap","af","1","Wrap Focus Point","Disable","Enable lets the focus square jump from one edge of the frame to the opposite edge. Disable stops at the edge.","Disable keeps the square from jumping across the picture by accident."],
+["numpoints","af","2","Number of Focus Points","117","117 points (9 × 13) or 425 points (17 × 25), for Single Point AF and manual focus.","425 lets you place the square on a small detail such as an eyelash, but moving it takes more clicks."],
+["preaf","af","2","Pre-AF","Off","On keeps adjusting focus before you half-press the shutter, which makes focus faster. It drains the battery.","On for a sports event. Off for a relaxed day."],
+["afilluminator","af","2","AF Illuminator","Off","A small lamp that helps focus in the dark. It should not be aimed at eyes and may not focus in some cases.","At a quiet dinner the lamp would distract the people you photograph."],
+["face","af","2","Face/Eye Detection Setting","On, Eye Auto","On prioritises faces and eyes. Eye options are Eye Off, Eye Auto, Right Eye Priority and Left Eye Priority. While it is On, the Photometry (metering) choice is ignored.","In a group photo the camera finds and focuses on the faces by itself."],
+["subject","af","2","Subject Detection Setting","Off","On prioritises Animal, Bird, Automobile, Motorcycle and Bike, Airplane or Train. Turning it on turns off face detection.","At a rail station, turn it on to focus on the train and not the people on the platform."],
+["afmf","af","2","AF+MF","On","Lets you adjust focus manually by turning the focus ring after the camera has locked focus.","The camera locks on a fence in front of a flower and you turn the ring a little to put the focus on the flower."],
+["mfassist","af","2","MF Assist","Focus Peak Highlight","How the screen helps you focus manually. Options are Digital Split Image, Digital Microprism, Focus Peak Highlight and Off.","Focus Peak paints the sharp edges in a colour so you can see what is in focus."],
+["interlockmf","af","2","Interlock MF Assist & Focus Ring","On","On shows the MF Assist display only while the focus ring is turning.","The screen stays clean until you actually turn the ring."],
+["focuscheck","af","3","Focus Check","On","On automatically zooms into the focus area when you turn the focus ring in manual focus. Pressing the centre of the rear dial cancels the zoom.","Turn the ring on a flower and the screen zooms in so you can check the petals."],
+["interlockspot","af","3","Interlock Spot AE & Focus Area","Off","On meters the brightness at the current focus frame when you use Spot or Multi metering.","Useful for a backlit face, because exposure follows where you focus."],
+["instantaf","af","3","Instant AF Setting","AF-S","Lets a button you assign trigger a quick autofocus while you are in manual focus. AF-S focuses once and AF-C focuses while the button is held.","With the lens set to manual for a landscape, press the button to snap focus on a tree."],
+["dofscale","af","3","Depth-of-Field Scale","Pixel Basis","Pixel Basis shows the sharp zone as judged on a screen. Film Format Basis judges it for prints.","Pixel Basis if you mostly look at photos on a phone or computer."],
+["relfocus","af","3","Release/Focus Priority","AF-S Focus, AF-C Release","Release takes the shot as soon as you press. Focus waits for focus before the shutter fires. Set separately for AF-S and AF-C.","With Focus you never get a blurry shot of a still subject, but the camera may refuse to fire. With Release the shot is taken the moment you press."],
+["afrange","af","3","AF Range Limiter","Off","Restricts the distance range the camera searches for focus. Options are Off, Custom, Preset 1 and Preset 2.","Limiting focus to 2 to 5 metres stops the camera from hunting through a window or the background."],
+["touchmode","af","3","Touch Screen Mode","Area","Touch Shooting taps to focus and take the photo. AF taps to focus. AF Off does nothing on tap. Area taps to move the focus point. Off disables touch.","Area lets you tap to move the focus point without ever taking a photo by accident."],
+["correctedaf","af","3","Corrected AF Frame","On","On shows the real focus position for subjects about 50 cm away and a green frame where focus actually landed when you half-press.","Matters at close range because the lens and viewfinder see slightly different things."],
+
+["sports","sh","1","Sports Finder Mode","Off","On crops the view to 1.29 times longer focal length and shows a frame. Image size is fixed at P and it is not available with the electronic shutter.","At a football game, On gives a framing guide for a tighter shot."],
+["preshot","sh","1","Pre-Shot","Off","On starts the electronic shutter when you half-press and saves shots from just before you fully press, which reduces shutter lag. It needs the electronic shutter in CH drive mode and disables flash.","A bird taking off is captured from just before your finger finished pressing."],
+["selftimer","sh","1","Self-Timer","Off","Options are 2 sec, 10 sec and Off. The timer starts on a full press and can be stopped with DISP/BACK.","10 sec for a group photo with the camera on a wall. 2 sec on a tripod so the press does not shake the camera."],
+["savetimer","sh","1","Save Self-Timer Setting","Off","The timer resets when the camera turns off unless this is On.","Off means you will not take surprise delayed photos next time you switch on."],
+["timerlamp","sh","1","Self-Timer Lamp","Leave default","Controls the front lamp that blinks during the self-timer countdown.","You see the lamp blink so you know the shot is coming."],
+["interval","sh","1","Interval Timer Shooting","Off","Takes photos automatically at fixed intervals, for time-lapse.","A sunset time-lapse on a tripod."],
+["intervalsmooth","sh","1","Interval Timer Shooting Exposure Smoothing","Leave default","Smooths exposure changes between frames in a time-lapse.","Stops the video flickering as clouds pass."],
+["intervalprio","sh","1","Interval Priority Mode","Leave default","Keeps the interval regular in a time-lapse.","Useful when exact timing matters more than exposure."],
+["aebkt","sh","2","AE BKT Setting","Off","AE means auto exposure and BKT means bracketing. Bracketing takes several shots at different brightness in a row.","A very contrasty scene where you want one dark, one normal and one bright shot to pick from."],
+["filmbkt","sh","2","Film Simulation BKT","Off","Takes one shot and saves several copies, each with a different film simulation.","You cannot decide between Classic Chrome and Velvia, so you get both."],
+["focusbkt","sh","2","Focus BKT Setting","Off","Takes several shots with the focus moved step by step, for focus stacking.","A close-up of a flower where the front and back petals are both sharp after merging."],
+["photometry","sh","2","Photometry (metering)","Multi","How the camera judges how bright the scene is. Multi analyses composition, colour and brightness and suits most situations. Center Weighted gives the most weight to the middle. Spot measures an area of about 2 percent of the frame. Average uses the whole frame equally. It only applies when Face/Eye Detection and Subject Detection are both Off.","A person in front of a bright window looks dark with Multi. Use Spot on their face and they come out right."],
+["shuttertype","sh","2","Shutter Type","Mechanical + Electronic","Mechanical is a physical shutter. Electronic is silent but cannot be used with flash and can make moving subjects look slanted. Mechanical + Electronic lets the camera choose. The mechanical shutter's top speed runs from 1/2000 sec at f/2 to 1/4000 sec at f/4.5.","In bright sun at f/2 the camera switches to electronic automatically so the photo is not overexposed."],
+["flicker","sh","2","Flicker Reduction","Off","Reduces stripes from flickering lights. Options are All Frames, First Frame and Off. It increases recording time and is forced Off with the electronic shutter.","Under old fluorescent lights, First Frame can remove banding."],
+["flickerless","sh","2","Flickerless S.S. Setting","Off","On lets you fine-tune the shutter speed to reduce flicker from LED lights. It only works in S and M modes.","A sports hall with LED lights where photos show dark bands."],
+["ismode","sh","2","IS Mode","Continuous","Image stabilisation reduces blur from shaky hands. Continuous keeps it on all the time. Shooting Only works when you half-press or during the shot. Off turns it off.","A handheld shot at 1/15 sec indoors is much sharper with Continuous. Turn it Off on a tripod."],
+["isoauto","sh","3","ISO Auto Setting","Auto 1, 2 and 3 presets","Three presets (Auto 1, 2 and 3), each with a base sensitivity, a maximum sensitivity and a minimum shutter speed. They apply when the ISO control is on A. My suggested values: Auto 1 base 125, max 6400, min 1/125. Auto 2 base 125, max 3200, min 1/60. Auto 3 base 125, max 12800, min 1/250.","At a dim restaurant, Auto 2 allows the slower shutter so ISO stays lower. For a skier, Auto 3 keeps the shutter fast."],
+["convlens","sh","3","Conversion Lens","Off","Tells the camera an optional add-on lens is attached. Options are Wide, Tele and Off.","Only set it if you screw a wide or tele converter onto the lens."],
+["digitele","sh","3","Digital Tele-Conv.","Off","Crops the picture to 35, 50 or 70 mm equivalent. The 50 mm mode is 1.4x zoom and 70 mm is 2x. You can also choose it by turning the control ring if you assign it there. RAW pictures cannot be magnified, and the photo gets fewer megapixels.","A far-away door in a street shot. Use 50 mm to frame it without walking closer."],
+["nd","sh","3","ND Filter","Off","A built-in dark filter that cuts exposure by 4 EV (stops) without changing colour. On allows slower shutter speeds or wider apertures in bright light.","In bright sun, turn it On to shoot wide open at f/2 for a blurry background. If you forget to turn it Off indoors, photos come out four stops too dark."],
+
+["flashfunc","fl","","Flash Function Setting","Leave default","Sets the flash control mode, flash mode, sync mode and flash level. The options depend on the flash unit.","Raise the flash level slightly if faces in a dark room look dim."],
+["redeye","fl","","Red Eye Removal","Flash","Flash uses flash red-eye reduction only. Off turns off both flash and digital red-eye removal. Flash red-eye reduction only works in TTL flash control mode.","At a night party the pre-flash makes pupils smaller so eyes do not look red."],
+["ttllock","fl","","TTL-Lock Mode","Leave default","Locks the flash output so a series of shots has consistent brightness. Options are Lock With Last Flash and Lock With Metering Flash. You assign TTL-Lock to a control to turn it on or off.","Shooting several photos of the same product with identical flash brightness."],
+["led","fl","","LED Light Setting","Off","For a shoe-mounted flash with an LED video light. Options are Catchlight, AF Assist, AF Assist + Catchlight and Off.","Catchlight adds a sparkle to a subject's eyes."],
+["commander","fl","","Commander Setting","Off","Sets the groups (Gr A, B and C) the camera controls when it triggers compatible remote flashes wirelessly. Off turns it off.","Only used with wireless-capable clip-on flashes."],
+["ch","fl","","CH Setting","CH1","The channel (CH1 to CH4) between the camera and remote flashes.","Change channel to avoid interference when two photographers shoot nearby."],
+["builtinflash","fl","","Built-In Flash","Off","On enables the camera's flash. Off disables it, which you want when using an optional flash on the hot shoe or a sync cable.","Turn it On as fill flash for a portrait with the sun behind the person. It does not work with the electronic shutter."],
+
+["moviemode","mv","","Movie Mode","Leave default","Chooses the video resolution and frame rate.","A lower frame rate gives a cinematic look and a higher one gives smooth action."],
+["highspeed","mv","","High Speed Rec","Leave default","Records slow-motion video.","A splash of water played back slowly."],
+["mediarec","mv","","Media Rec Setting","Leave default","Chooses where movies are saved.","Only matters if you record movies."],
+["movieis","mv","","IS Mode (movie)","Leave default","Image stabilisation for movies.","Keeps handheld footage steadier."],
+["movieisboost","mv","","IS Mode Boost","Off","Stronger stabilisation for movies, usually with a slightly tighter crop.","Turn On when you walk while filming."],
+["audio","mv","","Audio Setting","Leave default","Controls for sound. Internal and External Mic Level Adjustment are Auto, Manual with 25 levels, or Off. Mic Jack Setting is Mic or Line. Mic Level Limiter, Wind Filter and Low Cut Filter are On or Off. Headphones Volume runs 0 to 10.","Wind Filter On when filming on a windy beach. A lower manual mic level at a loud concert."],
+["micremote","mv","","Mic/Remote Release","Leave default","Lets the microphone and remote jack work as a microphone input or a remote shutter release input.","Use a cable remote so you do not shake the camera."],
+["recframe","mv","","Rec Frame Indicator","Leave default","Shows a frame on the screen while recording.","You see clearly that the camera is recording."],
+
+["rawconv","pb","1","RAW Conversion","Use when needed","Turns a RAW file into a JPEG inside the camera with new settings such as Film Simulation, White Balance, Tone Curve, Color, Sharpness and Clarity. You can also open it by pressing Q while a RAW photo is displayed.","You shot RAW in a hurry, so you convert one picture to Classic Chrome and then Velvia and compare."],
+["heifconv","pb","1","HEIF to JPEG/TIFF Conversion","Skip","Converts HEIF pictures to JPEG or TIFF so they open on any computer.","Only needed if you shoot HEIF."],
+["erase","pb","1","Erase","Use carefully","Deletes pictures. Options are Frame, Selected Frames and All Frames. There is no confirmation dialog when you delete a single frame. Protected pictures are not deleted by All Frames.","Clear the card after you copy everything to your computer."],
+["crop","pb","1","Crop","Use when needed","Makes a cropped copy of the current picture. Use the rear command dial to zoom and the focus stick to scroll. All copies have a 3:2 aspect ratio.","Cut a stranger out of the edge of a street photo."],
+["resize","pb","1","Resize","Use when needed","Makes a smaller copy for sharing. The sizes available depend on the original.","Send a small version by email."],
+["protect","pb","1","Protect","Use when needed","Protects pictures from accidental deletion. Options are Frame and Set All.","Protect a photo you cannot retake."],
+["rotate","pb","1","Image Rotate","Use when needed","Rotates pictures. It needs Autorotate PB to be On in Screen Setting.","Turn a portrait photo upright."],
+["voicememo","pb","1","Voice Memo Setting","Off","On lets you attach a voice memo to a photo. Deleting the picture also deletes the memo.","Record the name of a place right after you shoot it."],
+["rating","pb","2","Rating","Use when needed","Rate pictures from 0 to 5 stars so you can find the best ones later. Ratings cannot be applied to protected pictures, movies or pictures taken with other cameras.","Give your favourites five stars after a trip."],
+["transfer","pb","2","Transfer Image to Smartphone","Use when needed","Marks pictures to send to your phone through the Fujifilm app. Protected pictures, movies and RAW images cannot be selected.","Send three photos to your phone to post immediately."],
+["slideshow","pb","2","Slide Show","Skip","Plays your pictures one after another on the camera.","Show a few photos to friends at dinner."],
+["photobook","pb","2","Photobook Assist","Skip","Helps you pick pictures for a photo book.","Mark photos for a printed holiday album."],
+["dpof","pb","2","Print Order (DPOF)","Skip","Marks pictures and the number of copies to print at a compatible printer or shop.","Rarely used now."],
+["dispaspect","pb","2","Disp Aspect","Leave default","Controls how pictures are displayed on the screen. I could not verify the exact behaviour.","Leave it alone."],
+
+["format","us","1","Format","Do once per card","Erases a memory card completely, including protected pictures.","Before a trip, format the card so no old files or errors remain. Copy your photos to a computer first."],
+["area","us","1","Area Setting","Your home area","Sets your time zone by choosing a location on a map. Daylight Savings is On or Off.","Pick Brussels or Amsterdam so photo times are correct."],
+["datetime","us","1","Date/Time","Set correctly","Sets the clock. Use the focus stick to pick year, month, day, hour and minute.","Photos are stamped with this time, so they sort correctly later."],
+["timediff","us","1","Time Difference","Home","Switches the clock between your home time zone and a local destination time zone.","On a trip to another time zone, set Local so photos are timestamped in local time."],
+["language","us","1","Language","English","Sets the menu language. It is shown only as an icon in the manual's menu list.","Switch to Dutch or French if you prefer."],
+["mymenu","us","1","My Menu Setting","Optional","Lets you build your own menu tab with the items you use most. One is for photo options and one for movie options.","Put Film Simulation, ND Filter and Digital Tele-Conv. in My Menu so you do not dig through three menus."],
+["sensor","us","1","Sensor Cleaning","When Switched Off","Removes dust from the sensor. Options are OK (clean now), When Switched On and When Switched Off. It does not remove all dust.","Dust spots on a blue sky are a sign to clean."],
+["shuttercount","us","2","Shutter Count","Info only","Shows the approximate number of shutter releases.","Useful to know when selling the camera."],
+["soundflash","us","2","Sound & Flash","On","Off disables the speaker, flash, focus lamp and self-timer lamp.","Use Off in a theatre or at a wedding ceremony where nothing may make a sound or light."],
+["firmware","us","2","Firmware Update","Do after a reset","Updates the camera's software from a file on a memory card. Download the newest firmware from Fujifilm's X100VI support page, copy it to the card and run this item.","Fixes bugs and sometimes adds features."],
+["reset","us","2","Reset","Use if needed","Restores default settings. Still Menu Reset keeps custom white balance and your custom setting banks. Set-Up Reset keeps date, time, area and copyright info. Initialize resets everything except custom white balance.","If photos look odd after experimenting, use Still Menu Reset and your recipe in C1 is still there."],
+["regulatory","us","2","Regulatory","Leave alone","Shows electronic copies of the model number and other certificates.","Rarely needed."],
+
+["afbeep","so","1","AF Beep Vol.","Mute","The volume of the beep when the camera focuses.","Mute in a quiet cafe so the beep does not draw attention."],
+["timerbeep","so","1","Self-Timer Beep Vol.","Mute","The volume of the beep during the self-timer countdown.","Mute so you do not wake a sleeping baby."],
+["opvol","so","1","Operation Vol.","Mute","The volume of sounds when you use the camera controls.","Mute for silent operation."],
+["recvol","so","1","Rec Start/Stop Volume","Mute","The beep when movie recording starts or stops.","Mute so it is not recorded."],
+["mechvol","so","1","Mechanical shutter volume","Low","The loudness of the mechanical shutter sound.","Keeping a little sound confirms the photo was taken."],
+["mechsound","so","1","Mechanical shutter sound","Sound 1","Picks the mechanical shutter sound from Sound 1, 2 or 3.","Pick the one you like."],
+["esvol","so","1","Electronic shutter volume","Low","The loudness of the artificial sound the electronic shutter makes. The shutter itself is silent.","Mute it if you must be completely silent."],
+["essound","so","1","Electronic shutter sound","Sound 1","Picks the electronic shutter sound from Sound 1, 2 or 3.","Pick the one you like."],
+["playvol","so","2","Playback Volume","5","The volume for movie playback from 0 to 10.","Lower in a quiet place."],
+
+["viewmode","sc","1","View Mode Setting","Eye Sensor + LCD","Adjusts the eye sensor and the EVF/OVF and LCD view modes.","The viewfinder switches on when your eye is close and the back screen otherwise."],
+["brightframe","sc","1","Bright Frame Position Memory","Off","On keeps the optical viewfinder's bright frame at the real crop position after the shot.","Off returns it to its normal position."],
+["evfbright","sc","1","EVF Brightness","Auto","How bright the electronic viewfinder is. Auto adjusts as the light changes. Manual runs from −7 to +5.","Auto in changing light, manual to keep it very dim at night."],
+["evfcolor","sc","1","EVF Color","0","Saturation of the viewfinder from −5 to +5. It affects only what you see, not the photo.","Leave at 0 so colours look true."],
+["evfcoladj","sc","1","EVF Color Adjustment","Leave alone","Fine-tunes the viewfinder's colour balance with the focus stick.","Only if the viewfinder looks tinted."],
+["lcdbright","sc","1","LCD Brightness","0","Back screen brightness from −5 to +5.","Raise it in bright sun."],
+["lcdcolor","sc","1","LCD Color","0","Saturation of the back screen from −5 to +5.","Leave at 0."],
+["lcdcoladj","sc","1","LCD Color Adjustment","Leave alone","Fine-tunes the back screen's colour balance.","Only if the screen looks tinted."],
+["imgdisp","sc","2","Image Disp.","1.5 sec","How long a photo shows after you shoot. Continuous holds until you press MENU/OK or half-press. 1.5 sec and 0.5 sec show for that time. Off shows nothing.","A quick check that you got the shot."],
+["autorot","sc","2","Autorotate Displays","On","Rotates the viewfinder and screen indicators to match how you hold the camera.","Turn the camera vertical and the numbers turn upright."],
+["previewexp","sc","2","Preview Exp./WB in Manual Mode","Preview Exp./WB","In manual exposure mode, shows the brightness and white balance on screen before you shoot. Preview WB shows white balance only. Off shows neither, which suits flash.","In manual mode the screen gets darker when you set a faster shutter speed, so you see the result before you shoot."],
+["naturallv","sc","2","Natural Live View","Off","On hides film simulation and white balance effects on the monitor, which makes shadows in backlit scenes easier to see. Off previews film simulation, white balance and other settings.","With Off, your recipe's warm look and colours show in the viewfinder."],
+["flogassist","sc","2","F-Log View Assist","Off","On shows a corrected preview when recording or viewing F-Log movies.","Only for people who record F-Log video."],
+["level","sc","2","Electronic Level Setting","Leave alone","Adjusts the virtual horizon display that shows whether the camera is tilted.","Keeps a seascape horizon straight."],
+["grid","sc","2","Framing Guideline","Grid 9","A grid overlay. Grid 9 shows rule-of-thirds lines, Grid 24 shows a six-by-four grid and HD Framing shows lines for the HD crop. Grids are hidden until you enable them in Disp. Custom Setting.","Put the horizon on a grid line so it is straight."],
+["autorotpb","sc","2","Autorotate PB","On","Rotates portrait-orientation photos during playback.","Vertical photos show upright."],
+["focusunits","sc","3","Focus Scale Units","Meters","Meters or Feet for the focus distance indicator.","Meters in Europe."],
+["ovfdisp","sc","3","OVF Image Disp.","Small Window","How photos appear after shooting with the optical viewfinder. Full Screen fills the viewfinder. Small Window shows them in the electronic rangefinder.","Small Window lets you keep watching the scene."],
+["dispcustom","sc","3","Disp. Custom Setting","Turn on grid, level, histogram","Chooses which items appear in the standard display, such as the grid, histogram and electronic level. A histogram is a graph that shows whether a photo is too dark or too bright.","Switch on the grid and the level for straight horizons."],
+["largeevf","sc","3","Large Indicators Mode (EVF/OVF)","Off","On shows larger indicators in the viewfinder, but some icons are hidden.","Handy if you have trouble reading small numbers."],
+["largelcd","sc","3","Large Indicators Mode (LCD)","Off","On shows larger indicators on the back screen.","Same as above for the back screen."],
+["largedisp","sc","3","Large Indicators Disp. Setting","Leave default","Chooses what appears in large-indicator mode.","Pick the few values you care about."],
+["infocontrast","sc","3","Information Contrast Adj.","Standard","Options are High Contrast, Standard, Low Contrast and Dark Ambient Lighting.","Dark Ambient Lighting is gentler in a dark room."],
+["locationinfo","sc","3","Location Info","Off","On shows location data downloaded from a smartphone.","Only useful with geotagging."],
+["qbg","sc","4","Q Menu Background","Transparent","Transparent or Black for the quick menu while taking stills or recording movies.","Transparent lets you see the scene behind the menu."],
+
+["focuslever","bd","1","Focus Lever Setting","Tilt: Direct AF Point Selection, Push: Reset to Center","Sets what the joystick on the back does. Push can be Off, Edit Focus Area, Zoom or Reset to Center. Tilt can be Off, Direct AF Point Selection or Edit Focus Area.","You moved the focus frame to the edge and want it back in the middle, so you press the lever in."],
+["quickmenu","bd","1","Edit/Save Quick Menu (stills)","Add Film Simulation, Grain, WB, Dynamic Range","Chooses which items show in the Q (quick) menu when taking stills. A separate Edit/Save Quick Menu is for movies.","Change the film look on the fly with two button presses."],
+["quickmenumv","bd","1","Edit/Save Quick Menu (movie)","Leave default","The same, for movies.","Only matters if you record movies."],
+["fn","bd","1","Function (Fn) Setting","Give ND Filter a button if offered","Assigns a role to each function button. The manual does not list what is assignable, so scroll through the list on your camera.","Put ND Filter on a button so you can switch it on when the sun is bright."],
+["cmddial","bd","1","Command Dial Setting","Leave default","Chooses what the front and rear dials change. Options include shutter speed, aperture, exposure compensation and ISO.","Make the rear dial change exposure compensation."],
+["ssop","bd","1","S.S. Operation","On","Off disables fine-tuning the shutter speed with the command dials.","On lets you pick 1/3-step speeds between the marked ones."],
+["cmddir","bd","1","Command Dial Direction","Leave default","Which way you rotate a dial for higher values. Front and rear can be set separately.","Reverse it if the dial feels backward."],
+["shutterAF","bd","1","Shutter AF","On for both","AF-S On focuses when you half-press and Off does no focusing. AF-C On focuses while you half-press and Off does no focusing.","Off is used if you prefer to focus with a back button and only fire with the shutter."],
+["shutterAE","bd","2","Shutter AE","On for AF-S and MF, Off for AF-C","On locks exposure while the shutter is half-pressed. Off lets the camera adjust exposure before each shot in burst mode. AF-C can be set separately.","In a burst of a skier coming closer, Off lets exposure keep adjusting."],
+["nocard","bd","2","Shoot Without Card","Off","On lets the shutter work with no card inserted, for testing. Off disables the shutter without a card.","With Off, the camera warns you before a photo is lost because the card is at home."],
+["focusring","bd","2","Focus Ring","Leave default","Sets the rotation direction that increases focus distance.","Reverse it if you are used to another brand."],
+["focusringop","bd","2","Focus Ring Operation","Nonlinear","Nonlinear changes focus at the same rate as the ring turns. Linear changes focus in proportion to how far the ring turns, whatever the speed.","Nonlinear feels natural. Linear helps if you want repeatable focus moves."],
+["controlring","bd","2","Control Ring Setting","Standard","What the ring around the lens does. Options are Standard (function varies by shooting mode), White Balance, Film Simulation, Digital Tele-Conv. and Off.","Assign Digital Tele-Conv. and turn the ring to step 35, 50 and 70 mm."],
+["aelock","bd","2","AE/AF-Lock Mode","AE&AF ON When Pressing","AE&AF ON When Pressing locks only while you hold the button. AE&AF ON/OFF Switch locks on press and stays locked until pressed again.","Hold the button on a bright window, then recompose and shoot."],
+["awblock","bd","2","AWB-Lock Mode","AWB ON When Pressing","The same two choices, for locking white balance.","Keep colours steady while you move between lights."],
+["aperturea","bd","2","Aperture Ring Setting (A)","Auto","What the aperture ring does at the A position. Auto means the camera sets the aperture. Command means you adjust it with the front command dial.","Command lets you change aperture without moving your hand from the camera."],
+["fn1","bd","3","Fn1 Button Setting","Smartphone Transfer Order","What the Fn1 button does during playback. Options are Smartphone Transfer Order, Select & Smartphone Transfer Order and Frame.io Transfer Order.","Press Fn1 on a photo to mark it for your phone."],
+["touch","bd","3","Touch Screen Setting","Touch Screen On, Double Tap Off","Touch Screen (shooting) is On or Off. Double Tap On zooms in when the screen is tapped twice. Touch Function turns gestures on or off. EVF/OVF Touch Screen Area limits which part of the back screen responds while your eye is at the viewfinder.","Set the EVF area to Right Half so your nose does not move the focus point."],
+["lock","bd","3","Lock","Unlock","Lock Setting is Unlock, All Function or Selected Function. In shooting, press and hold MENU/OK to lock or unlock the chosen controls.","Lock the dials so they are not knocked in a bag."],
+
+["autooff","pw","","Auto Power Off","2 min","How long the camera waits without operation before turning off. Options are 5 min, 2 min, 1 min, 30 sec, 15 sec and Off. Shorter times save battery.","You put the camera down for a coffee and it switches itself off. A half-press wakes it."],
+["performance","pw","","Performance","Normal","Boost improves autofocus and viewfinder performance but drains the battery faster. Normal is standard. Economy limits autofocus and viewfinder performance for longer battery life.","Boost for a sports event. Economy on a long hike."],
+["evfboost","pw","","EVF/LCD Boost Setting","Leave default","Only applies when Performance is Boost. Options are Low Light Priority, Resolution Priority and EVF Frame Rate Priority (100P).","Low Light Priority makes dark scenes easier to see in the viewfinder."],
+["offtemp","pw","","Auto Power Off Temp.","Standard","The temperature at which the camera shuts itself off. High allows shooting at higher temperatures, which extends movie recording time. Fujifilm warns that long skin contact with a hot camera on High can cause low-temperature burns.","Only use High with the camera on a tripod."],
+
+["frameno","sd","","Frame No.","Continuous","Continuous keeps numbering from the last file number used. Renew resets numbering to 0001 after formatting or when a new card is inserted.","With Continuous you never get two different photos named DSCF0001."],
+["filename","sd","","Edit File Name","Leave default","Changes the file name prefix. sRGB files use a four-letter prefix, default DSCF. Adobe RGB files use an underscore and a three-letter prefix, default _DSF.","Change the prefix to your initials if you share files."],
+["folder","sd","","Select Folder","Leave default","Chooses where new pictures are saved. You can pick an existing folder or create a new one.","Create a folder named for a trip to keep photos together."],
+["copyright","sd","","Copyright Info","Enter your name","Adds your name to the hidden data stored in each photo. You can show, enter or delete the author's name and the copyright holder's name.","If someone shares your photo online, your name is in its data."],
+["geotag","sd","","Geotagging","Off","On adds location data from a connected smartphone to pictures as you take them.","On is useful for a trip log. It needs the Fujifilm app connected on your phone."],
+
+["bluetooth","nw","","Bluetooth/Smartphone Setting","Pair once","Pairs the camera with the Fujifilm app on your phone. Pairing Registration pairs a phone or tablet. Other items control automatic image transfer, location sync, the camera's name, connection while the camera is off and picture resizing for upload.","Pair once, then send photos to your phone without cables."],
+["airplane","nw","","Airplane Mode","Off","On disables wireless LAN and Bluetooth.","On during a flight."],
+["network","nw","","Network Setting","Auto","Access Point Setting (Simple Setup or Manual Setup) and IP Address Setting (Auto or Manual).","Connect the camera to your home Wi-Fi."],
+["frameio","nw","","Frame.io Camera to Cloud","Leave alone","Uploads photos and movies to a Frame.io cloud project over wireless LAN. Needs a Frame.io account.","Mostly for professional video work."],
+["connmode","nw","","Connection Mode","USB Card Reader","What the camera does when connected to a computer by USB. USB Card Reader copies files. USB Webcam uses the camera as a webcam. USB RAW Conv./Backup Restore enters RAW conversion or backup and restore mode.","Backup Restore saves your settings to a computer, which is useful before a reset."],
+["usbpower","nw","","USB Power Supply/Comm Setting","Auto","Auto lets the camera switch between taking power and transferring data. The other two settings force power supply on with data off, or data on with power off. The battery charges while the camera is off whichever option is selected.","Auto works for a normal charger and a computer."],
+["info","nw","","Information","Info only","Displays the camera's MAC address and its Bluetooth and wireless network IP addresses.","Needed only when setting up a network."],
+["resetnet","nw","","Reset Network/USB Setting","Use if needed","Resets all network and USB settings to their defaults.","Use it if Wi-Fi or Bluetooth pairing is stuck."]
+];
+
+const SET = {};
+RAW.forEach(r => { SET[r[0]] = {id:r[0], g:r[1], page:r[2], name:r[3], rec:r[4], what:r[5], ex:r[6]}; });
+const GNAME = {};
+GROUPS.forEach(g => { GNAME[g[0]] = g[1]; });
+function pathOf(e) {
+  if (e.g === "ctrl") return e.page;
+  return "Menu > " + GNAME[e.g].replace(": ", " > ") + (e.page ? ", page " + e.page : "");
+}
+
+/* ---------- Recipes ---------- */
+const FILMS = ["Provia/Standard","Velvia/Vivid","Astia/Soft","Classic Chrome","Reala Ace","Pro Neg. Hi","Pro Neg. Std","Classic Neg.","Nostalgic Neg.","Eterna/Cinema","Eterna Bleach Bypass","Acros","Acros + Ye filter","Acros + R filter","Acros + G filter","Monochrome","Monochrome + Ye filter","Monochrome + R filter","Monochrome + G filter","Sepia"];
+const WBS = ["Auto","Auto White Priority","Auto Ambience Priority","Daylight","Shade","Fluorescent 1","Fluorescent 2","Fluorescent 3","Incandescent","Underwater","Color Temperature","Custom 1","Custom 2","Custom 3"];
+const LEVELS = ["Off","Weak","Strong"];
+const DRS = ["Auto","100%","200%","400%"];
+const DRPS = ["Off","Auto","Weak","Strong"];
+const SLOTS = ["None","C1","C2","C3","C4","C5","C6","C7"];
+
+const BUILTIN = [
+  {id:"vintage", name:"Warm Vintage Pop", slot:"C1", builtin:true, film:"Classic Chrome", grain:"Strong", grainSize:"Large", cce:"Strong", fxblue:"Weak",
+   wb:"Auto", wbR:3, wbB:-2, dr:"Auto", drp:"Off", hl:1, sh:1, color:3, sharp:-1, nr:-4, clarity:0,
+   notes:"Warm, grainy and film-like with strong colours and no heavy yellow cast. Exposure compensation 0 to −1/3."},
+  {id:"natural", name:"Natural and Clean", slot:"C2", builtin:true, film:"Provia/Standard", grain:"Off", grainSize:"Small", cce:"Strong", fxblue:"Weak",
+   wb:"Auto", wbR:0, wbB:0, dr:"Auto", drp:"Off", hl:0, sh:0, color:0, sharp:0, nr:0, clarity:0,
+   notes:"True-to-life colours with no grain. A safe choice when you are unsure."},
+  {id:"vivid", name:"Vivid Colours", slot:"C3", builtin:true, film:"Velvia/Vivid", grain:"Off", grainSize:"Small", cce:"Strong", fxblue:"Strong",
+   wb:"Auto", wbR:0, wbB:0, dr:"Auto", drp:"Off", hl:0, sh:0, color:0, sharp:0, nr:0, clarity:0,
+   notes:"Rich, saturated colour. Great for snow, mountains, sea and sky. Lower Color to −1 if skin looks too red."},
+  {id:"bw", name:"Black and White", slot:"C4", builtin:true, film:"Acros + Ye filter", grain:"Strong", grainSize:"Small", cce:"Off", fxblue:"Off",
+   wb:"Auto", wbR:0, wbB:0, dr:"Auto", drp:"Off", hl:1, sh:1, color:0, sharp:0, nr:-2, clarity:0,
+   notes:"Classic black and white. The yellow filter darkens blue sky so clouds stand out. Use the red filter for an even stronger effect."}
+];
+
+/* ---------- helpers ---------- */
+const LS = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+};
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const MINUS = "−";
+const sg = n => n > 0 ? "+" + n : n < 0 ? MINUS + Math.abs(n) : "0";
+const has = (a, k) => a.indexOf(k) >= 0;
+const lab = (list, k) => { const f = list.find(x => x[0] === k); return f ? f[1] : k; };
+
+const LIGHT = [["sun","Sunny"],["cloud","Cloudy"],["shade","Shade"],["golden","Golden hour"],["inBright","Indoors bright"],["inDim","Indoors dim"],["night","Night"]];
+const SCENE = [["street","Street"],["people","People"],["kids","Kids or pets"],["land","Landscape"],["beach","Beach"],["snow","Snow"],["detail","Close-up"]];
+const MOVE = [["still","Still"],["slow","Walking pace"],["fast","Fast action"]];
+const GOALS = [["blurBg","Blurry background"],["allSharp","Everything sharp"],["freeze","Freeze motion"],["blurMotion","Silky motion blur"],["silent","Silent"]];
+const EXTRAS = [["backlit","Sun behind subject"],["tripod","On a tripod"],["contrast","Very bright and dark parts"]];
+
+const QUICK = [
+  {n:"Sunny street", light:"sun", scene:"street", move:"slow", goals:[], extras:[]},
+  {n:"Cloudy day", light:"cloud", scene:"street", move:"slow", goals:[], extras:[]},
+  {n:"Indoors bright", light:"inBright", scene:"people", move:"still", goals:["blurBg"], extras:[]},
+  {n:"Indoors dim", light:"inDim", scene:"people", move:"still", goals:[], extras:[]},
+  {n:"Skiing", light:"sun", scene:"snow", move:"fast", goals:["freeze"], extras:["contrast"]},
+  {n:"Mountains", light:"sun", scene:"land", move:"still", goals:["allSharp"], extras:[]},
+  {n:"Beach", light:"sun", scene:"beach", move:"slow", goals:[], extras:[]},
+  {n:"Night city", light:"night", scene:"street", move:"slow", goals:[], extras:[]},
+  {n:"Portrait outside", light:"cloud", scene:"people", move:"still", goals:["blurBg"], extras:[]},
+  {n:"Kids or pets", light:"sun", scene:"kids", move:"fast", goals:["freeze"], extras:[]},
+  {n:"Waterfall", light:"cloud", scene:"land", move:"still", goals:["blurMotion"], extras:["tripod"]}
+];
+
+/* exposure compensation in thirds */
+function fmtEC(t) {
+  if (t === 0) return "0";
+  const sgn = t < 0 ? MINUS : "+";
+  const a = Math.abs(t), w = Math.floor(a / 3), f = a % 3;
+  const fr = f === 0 ? "" : (f + "/3");
+  if (w === 0) return sgn + fr;
+  return sgn + w + (fr ? " " + fr : "");
+}
+
+/* ---------- the logic: conditions in, steps out ---------- */
+function compute(s, r) {
+  const L = s.light, sc = s.scene, mv = s.move, g = s.goals, ex = s.extras;
+  const blurBg = has(g, "blurBg"), allSharp = has(g, "allSharp"), freeze = has(g, "freeze"),
+        blurMotion = has(g, "blurMotion"), silent = has(g, "silent");
+  const backlit = has(ex, "backlit"), tripod = has(ex, "tripod"), contrast = has(ex, "contrast");
+  const day = ["sun","cloud","shade","golden"].indexOf(L) >= 0;
+  const indoor = L === "inBright" || L === "inDim";
+  const dark = L === "inDim" || L === "night";
+  const slow = blurMotion;
+  const fast = !slow && (mv === "fast" || (freeze && mv !== "still"));
+  const isVintage = r.id === "vintage";
+
+  /* aperture for A mode */
+  let apv;
+  if (dark) apv = allSharp ? (tripod ? "f/8" : "f/4") : "f/2";
+  else if (blurBg) apv = "f/2";
+  else if (allSharp) apv = (sc === "land" || sc === "beach" || sc === "snow") ? "f/8" : "f/5.6";
+  else apv = {people:"f/2.8", kids:"f/4", detail:"f/2.8", land:"f/8", beach:"f/8", snow:"f/5.6", street:"f/5.6"}[sc];
+
+  /* shutter */
+  let shutter = "A", mode = "A";
+  if (slow) {
+    mode = "S";
+    shutter = {sun:"1/8", cloud:"1/4", shade:"1/2", golden:"1/2", inBright:"1 sec", inDim:"2 sec", night:"2 sec"}[L];
+  } else if (fast) {
+    mode = "S";
+    shutter = L === "sun" ? "1/1000" : (L === "cloud" || L === "shade" || L === "golden") ? "1/500" : "1/250";
+  }
+  const apertureRing = mode === "S" ? "A" : apv;
+
+  /* ISO */
+  let isoVal, preset = 0;
+  if (slow || (tripod && mv === "still")) isoVal = "125";
+  else {
+    preset = (fast || (dark && mv !== "still")) ? 3 : (dark ? 2 : 1);
+    isoVal = "A";
+  }
+  const presetTxt = {1:"base 125, max 6400, min shutter 1/125", 2:"base 125, max 3200, min shutter 1/60", 3:"base 125, max 12800, min shutter 1/250"};
+
+  /* ND filter */
+  const ndOn = (slow && day) || (L === "sun" && !fast && (blurBg || apv === "f/2"));
+
+  /* exposure compensation */
+  let ec = 0;
+  if (sc === "snow") ec = 3;
+  else if (sc === "beach" && (L === "sun" || L === "cloud")) ec = 2;
+  if (backlit) ec = Math.max(ec, 2);
+  if (L === "night") ec = -2;
+  let ecTxt = fmtEC(ec);
+  if (ec === 0 && isVintage) ecTxt = "0 to " + MINUS + "1/3";
+
+  /* focus */
+  const focusC = fast || (sc === "kids" && mv !== "still") || (freeze && mv !== "still");
+  const afMode = sc === "kids" ? "Wide/Tracking" : fast ? "Zone" : "Single Point";
+  const afcSet = sc === "kids" ? "Set 5 (Erratic)" : sc === "snow" ? "Set 3 (Accelerating/Decelerating)" : "Set 1 (Multi Purpose)";
+  const face = (sc === "people" || sc === "kids" || sc === "street") && !fast;
+  const photometry = face ? "Greyed out while face detection is On" : (backlit ? "Spot" : "Multi");
+
+  /* look adjustments on top of the recipe */
+  let wbR = r.wbR, wbB = r.wbB;
+  if (isVintage) {
+    if (sc === "snow") { wbR = 1; wbB = 0; }
+    else if (L === "golden" || indoor || L === "night") { wbR = 1; wbB = -1; }
+    else if (sc === "people") { wbR = 2; wbB = -1; }
+  }
+  const wbChanged = (wbR !== r.wbR || wbB !== r.wbB);
+  const wbVal = r.wb + " (R " + sg(wbR) + ", B " + sg(wbB) + ")";
+  const drWanted = (contrast || sc === "snow" || (sc === "beach" && L === "sun") || (backlit && day));
+  const dr200 = drWanted && r.drp === "Off";
+  const nrChange = isVintage && dark;
+
+  /* warnings and tips */
+  const warns = [], tips = [];
+  if (blurBg && allSharp) warns.push("Blurry background and everything sharp work against each other. I followed Blurry background. Remove one of them.");
+  if (freeze && blurMotion) warns.push("Freeze motion and silky motion blur are opposites. I followed Silky motion blur. Remove one of them.");
+  if (slow && !tripod) warns.push("A shutter speed this slow blurs everything if the camera moves. Put the camera on a tripod, a wall or a bag, and turn on the 2 second self-timer.");
+  if (ndOn) warns.push("The ND filter is On. It darkens the picture by four stops. Turn it Off when you move indoors or into shade, or your photos come out far too dark.");
+  if (dark && fast) warns.push("Fast shutter in the dark pushes ISO very high, so expect visible noise. A bit of noise is better than a blurry subject.");
+  if (silent && fast) warns.push("The electronic shutter can bend fast subjects such as a passing bike or a swinging club. For fast action use the normal shutter if you can.");
+  if (silent) warns.push("The electronic shutter is silent but cannot be used with flash, and ISO is limited to 125 to 12800.");
+  if (slow && dark) tips.push("In the dark, the camera picks the aperture so the exposure is right. If the aperture number blinks red, change the shutter time by one step.");
+  if (slow && day) tips.push("With the ND filter On the camera picks the aperture for you. If the aperture number blinks red, change the shutter time by one step.");
+  if (sc === "snow") tips.push("Snow fools the camera into making it grey. The plus exposure compensation brings the white back. Check the first photo and lower it if the snow has no texture.");
+  if (sc === "beach") tips.push("Bright sand and water do the same thing as snow. The plus compensation keeps them bright.");
+  if (backlit) tips.push("With the sun behind your subject the camera exposes for the bright background and the face goes dark. The plus compensation fixes most of it.");
+  if (dr200) tips.push("Dynamic Range 200% needs ISO 250 or higher, so the camera will not use ISO 125 with it on. That is normal.");
+  if (L === "night" && !tripod) tips.push("Handheld at night, press your elbows into your body and breathe out before you press the shutter. Leave IS Mode on Continuous.");
+  if (tripod) tips.push("On a tripod, turn IS Mode Off and use the 2 second self-timer so pressing the button does not shake the camera.");
+  if (isVintage && ec === 0) tips.push("For the vintage look a slightly dark exposure keeps the colours rich. Try 0 to " + MINUS + "1/3.");
+  if (L === "golden") tips.push("Golden hour light is already warm. Check that the vintage look does not push it too orange. If it does, lower the red shift by one.");
+
+  /* steps */
+  const groups = [];
+  const A = (gid, title, steps) => groups.push({id: gid, title: title, steps: steps.filter(Boolean).map(x => Object.assign({key: gid + ":" + x.id}, x))});
+
+  A("dials", "Dials and switches", [
+    {id:"ss", val: shutter, why: mode === "S" ? (slow ? "A slow time blurs moving water or lights into smooth streaks." : "A fast time freezes the movement so nothing is blurry.") : "A lets the camera choose the time to match your aperture."},
+    {id:"ap", val: apertureRing, why: mode === "S" ? "A means the camera chooses the aperture so the exposure stays right at your fixed shutter time." : (dark ? "Wide open lets in the most light." : blurBg ? "A wide opening blurs the background." : allSharp ? "A narrower opening keeps both near and far sharp." : "A middle value suits this scene.")},
+    {id:"iso", val: isoVal === "A" ? "A (Auto " + preset + ")" : isoVal, why: isoVal === "A" ? "The camera raises ISO only when it has to, within the limits you set in ISO Auto Setting." : "Lowest ISO means the cleanest image, which is possible because the camera is steady or the light is plentiful."},
+    {id:"ec", val: ecTxt, why: ec === 0 ? "No correction needed for this scene." : "This scene fools the camera's light meter, so you correct it."},
+    {id:"fm", val: focusC ? "C" : "S", why: focusC ? "Continuous focus keeps tracking something that moves." : "Single focus locks once and is right for still subjects."}
+  ]);
+
+  const lookSteps = [];
+  lookSteps.push({id:"selcustom", val: r.slot !== "None" ? "Select " + r.slot : "No saved bank. Enter the recipe values by hand", why: "Loads the recipe " + r.name + " in one step." });
+  if (wbChanged) lookSteps.push({id:"wb", val: wbVal, why: "Adjusted from the recipe for this light, so the warmth looks right and the colours do not drift."});
+  if (dr200) lookSteps.push({id:"dr", val: "200%", why: "This scene has very bright and dark parts. 200% keeps detail in the bright parts."});
+  if (nrChange) lookSteps.push({id:"hinr", val: sg(-2), why: "Dark scenes use high ISO. Slightly more noise reduction than the recipe keeps the picture from looking messy."});
+  A("look", "Look: " + r.name, lookSteps);
+
+  A("focus", "Focus and metering", [
+    {id:"afmode", val: afMode, why: afMode === "Single Point" ? "You choose exactly where the camera focuses." : afMode === "Zone" ? "A zone is easier to keep on a fast subject than one small point." : "The camera follows a subject that moves unpredictably."},
+    focusC ? {id:"afc", val: afcSet, why: "Tells the camera how to follow this kind of movement."} : null,
+    {id:"face", val: face ? "On, Eye Auto" : "Off", why: face ? "The camera finds faces and eyes and focuses on them." : "Not needed here and it would grab faces instead of your subject."},
+    {id:"photometry", val: photometry, why: face ? "Photometry only works when Face/Eye Detection and Subject Detection are both Off. Leave it." : backlit ? "Spot reads only the centre, so the bright background does not fool it." : "Multi looks at the whole scene and suits most situations."}
+  ]);
+
+  A("shoot", "Shooting and stability", [
+    {id:"nd", val: ndOn ? "On" : "Off", why: ndOn ? "Lets you use a slow shutter or wide aperture in bright light." : "Not needed. Leave it Off."},
+    isoVal === "A" ? {id:"isoauto", val: "Auto " + preset + " (" + presetTxt[preset] + ")", why: "This preset matches how fast your subject moves and how much light there is."} : null,
+    {id:"ismode", val: tripod ? "Off" : "Continuous", why: tripod ? "Stabilisation can add tiny blur when the camera is already still." : "Stabilisation helps with shaky hands."},
+    {id:"shuttertype", val: silent ? "Electronic" : "Mechanical + Electronic", why: silent ? "No shutter sound at all." : "The camera picks the best one for each shot."},
+    tripod ? {id:"selftimer", val: "2 sec", why: "Waits for the shake from your finger to fade before the photo is taken."} : null
+  ]);
+
+  const extras = [];
+  if (silent) extras.push({id:"soundflash", val: "Off", why: "Turns off the beeps, the focus lamp and the flash so nothing makes noise or light."});
+  if (backlit && sc === "people" && !silent) extras.push({id:"builtinflash", val: "On", why: "Adds a gentle flash that lights the face against the bright background."});
+  if (extras.length) A("extra", "Extras", extras);
+
+  return {mode, shutter, apv, apertureRing, isoVal, preset, ndOn, ec, ecTxt, focusC, afMode, face, photometry, wbR, wbB, dr200, warns, tips, groups,
+    tiles: [["Mode", mode], ["Aperture", mode === "S" ? "A" : apv], ["Shutter", shutter], ["ISO", isoVal === "A" ? "A" : isoVal], ["Comp", ecTxt.replace(" to ", "/")], ["ND", ndOn ? "On" : "Off"]]};
+}
+
+/* ---------- state ---------- */
+let S = LS.get("x100vi-state-v2", null) || {};
+S = Object.assign({tab:"plan", light:"sun", scene:"street", move:"slow", goals:[], extras:[], look:"vintage", more:"basics"}, S);
+S.goals = Array.isArray(S.goals) ? S.goals : [];
+S.extras = Array.isArray(S.extras) ? S.extras : [];
+let userRecipes = LS.get("x100vi-recipes-v1", []);
+if (!Array.isArray(userRecipes)) userRecipes = [];
+let CHECKS = LS.get("x100vi-checks-v1", {sig:"", done:[], setup:[]});
+if (!CHECKS || typeof CHECKS !== "object") CHECKS = {sig:"", done:[], setup:[]};
+CHECKS.done = CHECKS.done || []; CHECKS.setup = CHECKS.setup || [];
+let ui = {editing:null, q:"", openRecipe:null, confirmDel:null, exportText:null, importOpen:false, importMsg:""};
+
+const saveState = () => LS.set("x100vi-state-v2", S);
+const saveRecipes = () => LS.set("x100vi-recipes-v1", userRecipes);
+const saveChecks = () => LS.set("x100vi-checks-v1", CHECKS);
+const allRecipes = () => BUILTIN.concat(userRecipes);
+const getRecipe = id => allRecipes().find(r => r.id === id) || BUILTIN[0];
+
+/* ---------- small renderers ---------- */
+const CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="#F4F3EC" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const TABS = [["plan","Plan"],["recipes","Recipes"],["ref","Reference"],["fix","Fix it"],["more","More"]];
+const ICONS = {
+  plan:'<svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>',
+  recipes:'<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 5v14M17 5v14M3 9h4M3 15h4M17 9h4M17 15h4"/></svg>',
+  ref:'<svg viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/></svg>',
+  fix:'<svg viewBox="0 0 24 24"><path d="M14.5 6.5a4 4 0 0 0-5 5L4 17l3 3 5.5-5.5a4 4 0 0 0 5-5l-2.5 2.5-2.5-.5-.5-2.5z"/></svg>',
+  more:'<svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>'
+};
+
+function chips(list, selFn, act, k) {
+  return '<div class="chips">' + list.map(x => '<button class="chip" data-act="' + act + '" data-k="' + k + '" data-v="' + x[0] + '" aria-pressed="' + (selFn(x[0]) ? "true" : "false") + '">' + esc(x[1]) + '</button>').join("") + '</div>';
+}
+
+function refItem(e, valText, open) {
+  const val = valText != null ? valText : e.rec;
+  return '<details' + (open ? " open" : "") + '><summary><span class="t">' + esc(e.name) + '</span><span class="r">' + esc(val) + '</span></summary><div class="in">' +
+    '<div class="kick">' + esc(pathOf(e)) + '</div><dl>' +
+    '<dt>What it does</dt><dd>' + esc(e.what) + '</dd>' +
+    '<dt>Practical example</dt><dd>' + esc(e.ex) + '</dd>' +
+    (valText != null && valText !== e.rec ? '<dt>General advice</dt><dd>' + esc(e.rec) + '</dd>' : '') +
+    '</dl></div></details>';
+}
+
+function stepHTML(st, done) {
+  const e = SET[st.id];
+  return '<div class="step' + (done ? " done" : "") + '"><div class="top"><button class="tick" data-act="check" data-k="' + esc(st.key) + '" aria-label="Mark as done">' + CHECK + '</button>' +
+    '<div style="flex:1;min-width:0"><div class="where">' + esc(pathOf(e)) + '</div><div class="nm">' + esc(e.name) + '</div><div class="vals"><span class="pill">' + esc(st.val) + '</span></div></div></div>' +
+    '<dl><dt>What it does</dt><dd>' + esc(e.what) + '</dd><dt>Practical example</dt><dd>' + esc(e.ex) + '</dd><dt>Why here</dt><dd>' + esc(st.why) + '</dd></dl></div>';
+}
+
+/* recipe value rows, used in Plan and Recipes */
+function recipeRows(r) {
+  const grain = r.grain === "Off" ? "Off" : r.grain + ", " + r.grainSize;
+  const wb = r.wb + ((r.wbR || r.wbB) ? " (R " + sg(r.wbR) + ", B " + sg(r.wbB) + ")" : "");
+  return [
+    ["filmsim", r.film], ["grain", grain], ["cce", r.cce], ["fxblue", r.fxblue], ["wb", wb], ["dr", r.dr], ["drp", r.drp],
+    ["tone", "Highlight " + sg(r.hl) + ", Shadow " + sg(r.sh)], ["color", sg(r.color)], ["sharp", sg(r.sharp)], ["hinr", sg(r.nr)], ["clarity", sg(r.clarity)]
+  ];
+}
+const recipeRowsHTML = r => recipeRows(r).map(x => refItem(SET[x[0]], x[1])).join("");
+
+/* ---------- PLAN ---------- */
+function planHTML() {
+  const r = getRecipe(S.look);
+  const p = compute(S, r);
+  const sig = JSON.stringify([S.light, S.scene, S.move, S.goals, S.extras, r.id]);
+  if (CHECKS.sig !== sig) { CHECKS.sig = sig; CHECKS.done = []; saveChecks(); }
+  const title = lab(LIGHT, S.light) + ", " + lab(SCENE, S.scene).toLowerCase();
+  let h = '<div class="lab">Start from a scene<small>Tap one</small></div><div class="scroller">' +
+    QUICK.map((q, i) => '<button class="scene" data-act="quick" data-v="' + i + '">' + esc(q.n) + '</button>').join("") + '</div>';
+  h += '<div class="lab">Light<small>Where are you?</small></div>' + chips(LIGHT, k => S.light === k, "set", "light");
+  h += '<div class="lab">Scene<small>What is in front of you?</small></div>' + chips(SCENE, k => S.scene === k, "set", "scene");
+  h += '<div class="lab">Movement<small>Subject speed</small></div>' + chips(MOVE, k => S.move === k, "set", "move");
+  h += '<div class="lab">Goals<small>Optional, pick any</small></div>' + chips(GOALS, k => has(S.goals, k), "toggle", "goals");
+  h += '<div class="lab">Extras<small>Optional, pick any</small></div>' + chips(EXTRAS, k => has(S.extras, k), "toggle", "extras");
+  h += '<div class="lab">Look<small>Your recipes</small></div>' + chips(allRecipes().map(x => [x.id, x.name]), k => S.look === k, "set", "look");
+  h += '<div class="row"><button class="btn solid block" data-act="jump">Show my settings</button></div>';
+
+  h += '<hr class="rule" id="result"><div class="kick">Your settings</div><div class="big">' + esc(title) + '</div>';
+  h += '<div class="tiles">' + p.tiles.map(t => '<div class="tile"><small>' + esc(t[0]) + '</small><b>' + esc(t[1]) + '</b></div>').join("") + '</div>';
+  p.warns.forEach(w => { h += '<div class="warn">' + esc(w) + '</div>'; });
+  p.tips.forEach(t => { h += '<div class="tip">' + esc(t) + '</div>'; });
+
+  const total = p.groups.reduce((n, g) => n + g.steps.length, 0);
+  const done = p.groups.reduce((n, g) => n + g.steps.filter(s => has(CHECKS.done, s.key)).length, 0);
+  h += '<div class="row" style="justify-content:space-between;align-items:center"><span class="pill out">' + done + ' of ' + total + ' done</span><button class="btn small" data-act="resetchecks">Reset ticks</button></div>';
+
+  p.groups.forEach(g => {
+    h += '<div class="group">' + esc(g.title) + '</div>';
+    g.steps.forEach(s => { h += stepHTML(s, has(CHECKS.done, s.key)); });
+    if (g.id === "look") {
+      h += '<details><summary><span class="t">All values in ' + esc(r.name) + '</span><span class="r">Tap to open</span></summary><div class="in"><p>Each line explains what the setting does and gives an example.</p>' + recipeRowsHTML(r) + '</div></details>';
+      if (r.notes) h += '<div class="easy">' + esc(r.notes) + '</div>';
+    }
+  });
+  return h;
+}
+
+/* ---------- RECIPES ---------- */
+function sel(id, opts, val) {
+  return '<select id="' + id + '">' + opts.map(o => { const v = Array.isArray(o) ? o[0] : o; const l = Array.isArray(o) ? o[1] : o; return '<option value="' + esc(v) + '"' + (String(v) === String(val) ? " selected" : "") + '>' + esc(l) + '</option>'; }).join("") + '</select>';
+}
+const rng = (a, b) => { const o = []; for (let i = a; i <= b; i++) o.push([i, sg(i)]); return o; };
+
+function recipeForm(r) {
+  const isNew = !r.id;
+  let h = '<div class="kick">' + (isNew ? "New recipe" : "Edit recipe") + '</div><div class="big">' + (isNew ? "Add a recipe" : esc(r.name)) + '</div>';
+  h += '<p class="sub">Enter the values exactly as the recipe lists them. Each field matches an item in the camera menu, in the same order.</p>';
+  h += '<div class="field"><label for="f-name">Name</label><input type="text" id="f-name" maxlength="40" value="' + esc(r.name || "") + '" placeholder="For example Kodak Gold look"></div>';
+  h += '<div class="field"><label for="f-slot">Save to bank</label>' + sel("f-slot", SLOTS, r.slot) + '</div>';
+  h += '<div class="group">Image Quality Setting, page 1</div>';
+  h += '<div class="field"><label for="f-film">Film Simulation</label>' + sel("f-film", FILMS, r.film) + '</div>';
+  h += '<div class="two"><div class="field"><label for="f-grain">Grain Effect</label>' + sel("f-grain", LEVELS, r.grain) + '</div><div class="field"><label for="f-grainSize">Grain size</label>' + sel("f-grainSize", ["Small","Large"], r.grainSize) + '</div></div>';
+  h += '<div class="two"><div class="field"><label for="f-cce">Color Chrome Effect</label>' + sel("f-cce", LEVELS, r.cce) + '</div><div class="field"><label for="f-fxblue">Color Chrome FX Blue</label>' + sel("f-fxblue", LEVELS, r.fxblue) + '</div></div>';
+  h += '<div class="group">Image Quality Setting, page 2</div>';
+  h += '<div class="field"><label for="f-wb">White Balance</label>' + sel("f-wb", WBS, r.wb) + '</div>';
+  h += '<div class="two"><div class="field"><label for="f-wbR">WB shift red</label>' + sel("f-wbR", rng(-9, 9), r.wbR) + '</div><div class="field"><label for="f-wbB">WB shift blue</label>' + sel("f-wbB", rng(-9, 9), r.wbB) + '</div></div>';
+  h += '<div class="two"><div class="field"><label for="f-dr">Dynamic Range</label>' + sel("f-dr", DRS, r.dr) + '</div><div class="field"><label for="f-drp">D Range Priority</label>' + sel("f-drp", DRPS, r.drp) + '</div></div>';
+  h += '<div class="two"><div class="field"><label for="f-hl">Highlight tone</label>' + sel("f-hl", rng(-2, 4), r.hl) + '</div><div class="field"><label for="f-sh">Shadow tone</label>' + sel("f-sh", rng(-2, 4), r.sh) + '</div></div>';
+  h += '<div class="two"><div class="field"><label for="f-color">Color</label>' + sel("f-color", rng(-4, 4), r.color) + '</div><div class="field"><label for="f-sharp">Sharpness</label>' + sel("f-sharp", rng(-4, 4), r.sharp) + '</div></div>';
+  h += '<div class="group">Image Quality Setting, page 3</div>';
+  h += '<div class="two"><div class="field"><label for="f-nr">High ISO NR</label>' + sel("f-nr", rng(-4, 4), r.nr) + '</div><div class="field"><label for="f-clarity">Clarity</label>' + sel("f-clarity", rng(-5, 5), r.clarity) + '</div></div>';
+  h += '<div class="field"><label for="f-notes">Notes</label><textarea id="f-notes" placeholder="Where it came from, when to use it, exposure compensation">' + esc(r.notes || "") + '</textarea></div>';
+  h += '<div id="f-msg"></div><div class="row"><button class="btn solid" data-act="rsave">Save recipe</button><button class="btn" data-act="rcancel">Cancel</button></div>';
+  return h;
+}
+
+function recipeCard(r) {
+  const open = ui.openRecipe === r.id;
+  let h = '<div class="step"><div class="kick">' + (r.builtin ? "Built in" : "Your recipe") + '</div><div class="nm">' + esc(r.name) + '</div><div class="vals">' +
+    (r.slot !== "None" ? '<span class="pill">' + esc(r.slot) + '</span> ' : '') + '<span class="pill out">' + esc(r.film) + '</span> <span class="pill out">' + (r.grain === "Off" ? "No grain" : esc(r.grain) + " grain") + '</span></div>';
+  if (r.notes) h += '<p class="sub" style="margin-top:10px">' + esc(r.notes) + '</p>';
+  h += '<div class="row"><button class="btn small solid" data-act="ruse" data-v="' + esc(r.id) + '">Use in plan</button>' +
+    '<button class="btn small" data-act="ropen" data-v="' + esc(r.id) + '">' + (open ? "Hide values" : "Show values") + '</button>' +
+    (r.builtin ? '' : '<button class="btn small" data-act="redit" data-v="' + esc(r.id) + '">Edit</button>') +
+    '<button class="btn small" data-act="rdup" data-v="' + esc(r.id) + '">Duplicate</button>' +
+    (r.builtin ? '' : '<button class="btn small danger" data-act="rdel" data-v="' + esc(r.id) + '">' + (ui.confirmDel === r.id ? "Tap to confirm" : "Delete") + '</button>') + '</div>';
+  if (open) {
+    h += '<div style="margin-top:6px">' + recipeRowsHTML(r) + '</div>';
+    const clash = allRecipes().filter(x => x.id !== r.id && r.slot !== "None" && x.slot === r.slot);
+    if (clash.length) h += '<div class="warn" style="margin-top:12px">' + esc(r.slot) + ' is also used by ' + esc(clash.map(x => x.name).join(", ")) + '. Only one recipe can live in a camera bank.</div>';
+  }
+  return h + '</div>';
+}
+
+function recipesHTML() {
+  if (ui.editing) return recipeForm(ui.editing);
+  let h = '<div class="kick">Recipe library</div><div class="big">Film recipes</div>';
+  h += '<p class="sub">A recipe is a saved set of Image Quality settings that gives photos a certain look. Built-in recipes cannot be edited, but you can duplicate one and change the copy.</p>';
+  h += '<div class="row"><button class="btn solid block" data-act="rnew">+ New recipe</button></div>';
+  h += '<div class="lab">Built in<small>' + BUILTIN.length + ' recipes</small></div>' + BUILTIN.map(recipeCard).join("");
+  h += '<div class="lab">Your recipes<small>' + userRecipes.length + ' saved</small></div>';
+  h += userRecipes.length ? userRecipes.map(recipeCard).join("") : '<p class="sub">Nothing yet. Tap New recipe, or duplicate a built-in one to start from it.</p>';
+  h += '<div class="lab">Backup<small>Recipes live on this device</small></div>';
+  h += '<p class="sub">Your recipes are stored in this browser only. Clearing website data erases them, so export now and then.</p>';
+  h += '<div class="row"><button class="btn" data-act="rexport">Export recipes</button><button class="btn" data-act="rimport">Import recipes</button></div>';
+  if (ui.exportText != null) h += '<div class="field"><label for="f-export">Copy this text and keep it somewhere safe</label><textarea id="f-export" readonly>' + esc(ui.exportText) + '</textarea></div>';
+  if (ui.importOpen) h += '<div class="field"><label for="f-import">Paste exported text here</label><textarea id="f-import" placeholder="Paste here"></textarea></div><div class="row"><button class="btn solid" data-act="rdoimport">Import</button></div>';
+  if (ui.importMsg) h += '<div class="tip">' + esc(ui.importMsg) + '</div>';
+  return h;
+}
+
+const pick = (v, arr, d) => arr.indexOf(v) >= 0 ? v : d;
+const num = (v, a, b, d) => { v = parseInt(v, 10); return isNaN(v) ? d : Math.max(a, Math.min(b, v)); };
+function cleanRecipe(x) {
+  x = x || {};
+  return {
+    id: "u" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+    name: String(x.name || "Untitled").slice(0, 40), slot: pick(x.slot, SLOTS, "None"), film: pick(x.film, FILMS, "Provia/Standard"),
+    grain: pick(x.grain, LEVELS, "Off"), grainSize: pick(x.grainSize, ["Small","Large"], "Small"), cce: pick(x.cce, LEVELS, "Off"), fxblue: pick(x.fxblue, LEVELS, "Off"),
+    wb: pick(x.wb, WBS, "Auto"), wbR: num(x.wbR, -9, 9, 0), wbB: num(x.wbB, -9, 9, 0), dr: pick(x.dr, DRS, "Auto"), drp: pick(x.drp, DRPS, "Off"),
+    hl: num(x.hl, -2, 4, 0), sh: num(x.sh, -2, 4, 0), color: num(x.color, -4, 4, 0), sharp: num(x.sharp, -4, 4, 0), nr: num(x.nr, -4, 4, 0), clarity: num(x.clarity, -5, 5, 0),
+    notes: String(x.notes || "").slice(0, 400)
+  };
+}
+function readForm() {
+  const g = id => document.getElementById("f-" + id).value;
+  const keys = ["name","slot","film","grain","grainSize","cce","fxblue","wb","wbR","wbB","dr","drp","hl","sh","color","sharp","nr","clarity","notes"];
+  const o = {}; keys.forEach(k => { o[k] = g(k); });
+  return o;
+}
+
+/* ---------- REFERENCE ---------- */
+function refResults() {
+  const q = ui.q.trim().toLowerCase();
+  let count = 0, h = "";
+  GROUPS.forEach(g => {
+    const items = RAW.filter(r => r[1] === g[0]).map(r => SET[r[0]]).filter(e => !q || (e.name + " " + e.what + " " + e.ex + " " + e.rec).toLowerCase().indexOf(q) >= 0);
+    if (!items.length) return;
+    count += items.length;
+    h += '<h2 class="sec">' + esc(g[1]) + '</h2>' + items.map(e => refItem(e, null, !!q && items.length <= 3)).join("");
+  });
+  if (!count) h = '<p class="sub">Nothing matches. Try another word, for example focus, flash or noise.</p>';
+  return '<p class="sub">' + count + ' settings shown, in the same order as the camera menu.</p>' + h;
+}
+function refHTML() {
+  return '<div class="kick">Every setting</div><div class="big">Reference</div>' +
+    '<div class="search"><input type="text" id="q" placeholder="Search, for example grain or flash" value="' + esc(ui.q) + '" autocomplete="off" autocapitalize="off"></div><div id="refres">' + refResults() + '</div>';
+}
+
+/* ---------- FIX IT ---------- */
+const FIX = [
+ ["Photos come out too dark", "The most common cause is the ND filter. It cuts the light by four stops and stays on until you turn it off.", ["Check the ND Filter in Shooting Setting page 3 and turn it Off.", "Check the exposure compensation dial. A minus number darkens every photo.", "Set the ISO control back to A.", "Indoors, make sure the shutter speed dial is on A so the camera can pick a slow enough time."]],
+ ["Photos come out too bright", "The sensor got too much light.", ["Check the exposure compensation dial for a plus number.", "In bright sun at f/2, turn the ND Filter On, or close the aperture to f/5.6 or more.", "Set Shutter Type to Mechanical + Electronic so the camera can use very fast times."]],
+ ["Everything is blurry", "Usually the shutter time is too slow for a handheld camera, or focus landed on the wrong thing.", ["Use a faster shutter time. As a rule, try 1/125 or faster handheld.", "Raise the minimum shutter speed in ISO Auto Setting.", "Keep IS Mode on Continuous when handheld, and Off on a tripod.", "Check where the focus square sits. Move it over your subject."]],
+ ["A moving subject is blurry", "The camera is not following it, or the shutter is too slow to freeze it.", ["Switch the focus mode switch to C.", "Use a shutter time of 1/500 or faster.", "Set AF Mode to Zone or Wide/Tracking.", "Try an AF-C Custom Setting such as Set 2 or Set 5."]],
+ ["The background is not blurry", "Several things control background blur and the aperture is only one.", ["Set the aperture ring to f/2.", "Get closer to your subject.", "Move the subject farther from the background.", "In bright sun, turn the ND Filter On so f/2 does not overexpose the picture."]],
+ ["Photos are noisy or speckled", "Noise comes from high ISO in dim light.", ["Find more light, or use a wider aperture.", "Lower the max ISO in ISO Auto Setting.", "Raise High ISO NR for smoother, softer images. The vintage recipe uses a low value on purpose to keep grit.", "Remember that some grain is part of the vintage look."]],
+ ["Colours look yellow or wrong", "White balance or your recipe shift is pulling the colour.", ["Lower the red shift of the recipe by one or two steps.", "Set White Balance to Auto White Priority for neutral colours.", "Check that Natural Live View is Off so the screen shows the real effect.", "Try the Natural and Clean recipe to compare."]],
+ ["I cannot edit Photometry", "Photometry only works when both Face/Eye Detection and Subject Detection are Off.", ["Open AF/MF Setting page 2.", "Set Face/Eye Detection Setting to Off.", "Set Subject Detection Setting to Off.", "Photometry is now editable in Shooting Setting page 2."]],
+ ["Dynamic Range is greyed out or changes by itself", "Dynamic Range has conditions.", ["200% needs ISO 250 to 12800. 400% needs ISO 500 or more.", "D Range Priority set to anything other than Off overrides Tone Curve and Dynamic Range. Set it to Off."]],
+ ["I see no grain or film look", "The effects only apply to JPEG files.", ["Image Quality set to RAW only does not apply film simulation or grain to the file.", "Choose Fine, or Fine + RAW.", "Grain is subtle on a small screen. Zoom in to check it.", "Check that you selected the recipe bank, for example C1."]],
+ ["The camera beeps or is too loud", "Several sound settings are separate.", ["Set Sound Setting items to 0 or Mute.", "For total silence use Sound & Flash set to Off, and Shutter Type set to Electronic.", "Turn the Sound & Flash back On when you want flash or sounds again."]],
+ ["The flash does not fire", "The flash is blocked by a few settings.", ["Set Built-In Flash to On in Flash Setting.", "The electronic shutter disables flash. Set Shutter Type to Mechanical or Mechanical + Electronic.", "Pre-Shot also disables flash. Turn it Off.", "Check that Sound & Flash is On."]],
+ ["The screen does not match the photo", "Natural Live View changes what the screen shows.", ["Set Natural Live View to Off in Screen Setting page 2.", "Then your recipe's colour and grain are previewed on the screen."]],
+ ["The camera turns off or the battery runs out fast", "Power settings trade speed for battery life.", ["Set Performance to Normal or Economy.", "Turn Pre-AF Off.", "Set Auto Power Off to 2 min.", "Carry a spare battery on long days."]],
+ ["Digital Tele-Conv. does nothing", "It has conditions.", ["RAW pictures cannot be magnified. Use JPEG.", "Set it in Shooting Setting page 3, or assign it to the control ring in Button/Dial Setting page 2.", "The crop gives fewer megapixels. 50 mm is about 20 MP and 70 mm is about 10 MP."]],
+ ["The camera focuses on the wrong thing", "The focus square or detection is not where you expect.", ["Use Single Point and move the square over the subject.", "If Face/Eye Detection is On, the camera may prefer a face in the background.", "Do not be too close. Every lens has a minimum focus distance."]],
+ ["Stripes or banding in photos", "Flickering lights and the electronic shutter cause it.", ["Switch Shutter Type to Mechanical.", "Try Flicker Reduction or Flickerless S.S. Setting under LED or fluorescent light."]]
+];
+function fixHTML() {
+  return '<div class="kick">Something is off</div><div class="big">Fix it</div><p class="sub">Tap the problem. The causes are listed from most to least common.</p>' +
+    FIX.map(f => '<details><summary><span class="t">' + esc(f[0]) + '</span></summary><div class="in"><p>' + esc(f[1]) + '</p><ul>' + f[2].map(x => '<li>' + esc(x) + '</li>').join("") + '</ul></div></details>').join("");
+}
+
+/* ---------- MORE ---------- */
+const BASICS = [
+ ["The three that make every photo", ["Every photo is a balance of three things. Aperture is how wide the lens opens. Shutter speed is how long it stays open. ISO is how sensitive the sensor is.", "Wide aperture (f/2) lets in lots of light and blurs the background. Narrow aperture (f/8) lets in less light and keeps more sharp.", "Fast shutter (1/1000) freezes motion. Slow shutter (1/4) blurs motion and needs a steady camera.", "Low ISO (125) is clean. High ISO (6400) brightens dark scenes but adds noise.", "Example: a skier needs a fast shutter, so in bright sun the camera uses low ISO. Indoors the same fast shutter forces a high ISO."]],
+ ["Exposure compensation", ["The camera aims for a medium grey. Snow and sand are much brighter than grey, so the camera darkens them. A plus value tells it to keep them bright.", "A very dark scene is the opposite. A minus value keeps a night street looking like night."]],
+ ["Focus modes", ["S locks focus once when you half-press. It is right for anything that stands still.", "C keeps focusing while you half-press. It is right for anything that moves toward or across you.", "M is manual focus with the ring. It is right for tricky scenes where the camera hunts."]],
+ ["White balance and film simulation", ["White balance fixes the colour of the light. Auto is right most of the time.", "A film simulation is the colour style, like choosing a type of film. Classic Chrome is muted and warm. Velvia is rich and punchy. Acros is black and white.", "Together with grain and tone they make a recipe. That is why the Recipes tab exists."]],
+ ["The histogram", ["A histogram is a small graph of how bright your photo is. Left is dark, right is bright.", "If the graph is pushed against the right edge, bright parts have no detail. Lower the exposure compensation.", "Turn it on under Screen Setting, Disp. Custom Setting."]],
+ ["The five settings that matter most", ["1. Recipe bank (C1 to C4) for the look.", "2. Aperture ring for background blur.", "3. Exposure compensation for brightness.", "4. Focus mode switch, S or C.", "5. ND filter, Off unless it is very bright."]]
+];
+const SETUP_IDS = ["format","area","datetime","firmware","imgsize","imgqual","jpegheif","colorspace","isoauto","editcustom","autoupdate","naturallv","dispcustom","quickmenu","afbeep","opvol","copyright","autooff","frameno"];
+
+function moreHTML() {
+  let h = '<div class="kick">Help</div><div class="big">More</div><div class="seg">' +
+    [["basics","Basics"],["setup","Setup"],["install","Install"]].map(x => '<button data-act="more" data-v="' + x[0] + '" aria-pressed="' + (S.more === x[0] ? "true" : "false") + '">' + x[1] + '</button>').join("") + '</div>';
+  if (S.more === "basics") {
+    h += '<p class="sub" style="margin-top:14px">Short lessons for the ideas behind the settings.</p>' + BASICS.map(b => '<details><summary><span class="t">' + esc(b[0]) + '</span></summary><div class="in">' + b[1].map(x => '<p>' + esc(x) + '</p>').join("") + '</div></details>').join("");
+  } else if (S.more === "setup") {
+    h += '<p class="sub" style="margin-top:14px">Do these once after a reset, in this order. Tap the box to tick it off.</p>';
+    SETUP_IDS.forEach(id => {
+      const e = SET[id], d = has(CHECKS.setup, id);
+      h += '<div class="step' + (d ? " done" : "") + '"><div class="top"><button class="tick" data-act="scheck" data-k="' + id + '" aria-label="Mark as done">' + CHECK + '</button><div style="flex:1;min-width:0"><div class="where">' + esc(pathOf(e)) + '</div><div class="nm">' + esc(e.name) + '</div><div class="vals"><span class="pill">' + esc(e.rec) + '</span></div></div></div><dl><dt>What it does</dt><dd>' + esc(e.what) + '</dd><dt>Practical example</dt><dd>' + esc(e.ex) + '</dd></dl></div>';
+    });
+    h += '<div class="easy">Last step: go to the Recipes tab, open Warm Vintage Pop and enter its values in the camera. Then save them to bank C1 under Edit/Save Custom Setting.</div>';
+  } else {
+    h += '<div class="step" style="margin-top:14px"><div class="nm">Put it on your iPhone</div><dl><dt>Steps</dt><dd>1. Open the page address in Safari.<br>2. Tap the Share button.<br>3. Tap Add to Home Screen.<br>4. Tap Add.</dd></dl></div>' +
+      '<div class="step"><div class="nm">Publish it on GitHub Pages</div><dl><dt>Steps</dt><dd>1. Upload this file to your repository as index.html.<br>2. In the repository open Settings, then Pages.<br>3. Choose the main branch and the root folder, then save.<br>4. Open the address GitHub shows.</dd></dl></div>' +
+      '<div class="step"><div class="nm">Good to know</div><dl><dt>Connection</dt><dd>The first time you open it you need a connection, because the fonts are loaded from Google. Without them the app still works but uses your phone fonts.</dd><dt>Your recipes</dt><dd>Recipes and ticks are saved in your phone browser, not in the file. If you uninstall, clear website data or switch phones, they are lost. Use Export in the Recipes tab to back them up.</dd></dl></div>';
+  }
+  return h;
+}
+
+/* ---------- shell ---------- */
+function render() {
+  const r = getRecipe(S.look);
+  document.getElementById("hpill").textContent = lab(LIGHT, S.light) + " · " + r.name;
+  document.getElementById("nav").innerHTML = TABS.map(t => '<button role="tab" data-act="tab" data-v="' + t[0] + '" aria-selected="' + (S.tab === t[0] ? "true" : "false") + '">' + ICONS[t[0]] + '<span>' + t[1] + '</span></button>').join("");
+  const app = document.getElementById("app");
+  app.innerHTML = S.tab === "plan" ? planHTML() : S.tab === "recipes" ? recipesHTML() : S.tab === "ref" ? refHTML() : S.tab === "fix" ? fixHTML() : moreHTML();
+}
+
+const toggle = (arr, v) => { const i = arr.indexOf(v); if (i >= 0) arr.splice(i, 1); else arr.push(v); };
+
+document.addEventListener("click", ev => {
+  const b = ev.target.closest("[data-act]");
+  if (!b) return;
+  const act = b.dataset.act, v = b.dataset.v, k = b.dataset.k;
+  let scrollTop = false;
+  if (act === "tab") { S.tab = v; ui.editing = null; scrollTop = true; }
+  else if (act === "set") { S[k] = v; }
+  else if (act === "toggle") { toggle(S[k], v); }
+  else if (act === "quick") { const q = QUICK[parseInt(v, 10)]; S.light = q.light; S.scene = q.scene; S.move = q.move; S.goals = q.goals.slice(); S.extras = q.extras.slice(); scrollTop = false; }
+  else if (act === "jump") { saveState(); render(); const el = document.getElementById("result"); if (el) el.scrollIntoView({behavior: "smooth", block: "start"}); return; }
+  else if (act === "check") { toggle(CHECKS.done, k); saveChecks(); }
+  else if (act === "scheck") { toggle(CHECKS.setup, k); saveChecks(); }
+  else if (act === "resetchecks") { CHECKS.done = []; saveChecks(); }
+  else if (act === "more") { S.more = v; }
+  else if (act === "ruse") { S.look = v; S.tab = "plan"; scrollTop = true; }
+  else if (act === "ropen") { ui.openRecipe = ui.openRecipe === v ? null : v; }
+  else if (act === "rnew") { ui.editing = {name:"", slot:"None", film:"Provia/Standard", grain:"Off", grainSize:"Small", cce:"Off", fxblue:"Off", wb:"Auto", wbR:0, wbB:0, dr:"Auto", drp:"Off", hl:0, sh:0, color:0, sharp:0, nr:0, clarity:0, notes:""}; scrollTop = true; }
+  else if (act === "redit") { const r = userRecipes.find(x => x.id === v); if (r) { ui.editing = Object.assign({}, r); scrollTop = true; } }
+  else if (act === "rdup") { const r = getRecipe(v); const c = cleanRecipe(r); c.name = (r.name + " copy").slice(0, 40); c.slot = "None"; userRecipes.push(c); saveRecipes(); ui.openRecipe = c.id; }
+  else if (act === "rdel") { if (ui.confirmDel === v) { userRecipes = userRecipes.filter(x => x.id !== v); if (S.look === v) S.look = "vintage"; ui.confirmDel = null; saveRecipes(); } else { ui.confirmDel = v; } }
+  else if (act === "rcancel") { ui.editing = null; scrollTop = true; }
+  else if (act === "rsave") {
+    const f = readForm();
+    if (!f.name.trim()) { document.getElementById("f-msg").innerHTML = '<div class="warn">Give the recipe a name first.</div>'; return; }
+    const c = cleanRecipe(f);
+    if (ui.editing && ui.editing.id) { c.id = ui.editing.id; const i = userRecipes.findIndex(x => x.id === c.id); if (i >= 0) userRecipes[i] = c; else userRecipes.push(c); }
+    else userRecipes.push(c);
+    saveRecipes(); ui.editing = null; ui.openRecipe = c.id; scrollTop = true;
+  }
+  else if (act === "rexport") { ui.exportText = JSON.stringify({app:"x100vi", v:1, recipes:userRecipes}); ui.importOpen = false; ui.importMsg = ""; try { navigator.clipboard && navigator.clipboard.writeText(ui.exportText); } catch (e) {} }
+  else if (act === "rimport") { ui.importOpen = !ui.importOpen; ui.exportText = null; ui.importMsg = ""; }
+  else if (act === "rdoimport") {
+    const t = (document.getElementById("f-import") || {}).value || "";
+    try {
+      const d = JSON.parse(t);
+      const list = Array.isArray(d) ? d : (d && Array.isArray(d.recipes) ? d.recipes : null);
+      if (!list) throw new Error("no list");
+      list.forEach(x => userRecipes.push(cleanRecipe(x)));
+      saveRecipes(); ui.importOpen = false; ui.importMsg = "Imported " + list.length + " recipe" + (list.length === 1 ? "" : "s") + ".";
+    } catch (e) { ui.importMsg = "That text could not be read. Paste the full exported text and try again."; }
+  }
+  saveState(); render();
+  if (scrollTop) window.scrollTo(0, 0);
+});
+
+document.addEventListener("input", ev => {
+  if (ev.target && ev.target.id === "q") { ui.q = ev.target.value; document.getElementById("refres").innerHTML = refResults(); }
+});
+
+render();
+
+</script>
+</body>
+</html>
